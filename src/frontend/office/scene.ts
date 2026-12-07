@@ -711,8 +711,12 @@ function paintDash(canvas: HTMLCanvasElement, pct: number | null, clock: string)
 
 export function updateResearchScreens(_screens: THREE.Mesh[], _t: number) {}
 export function blinkServers(lights: THREE.Mesh[], t: number) {
+  const reduce =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   lights.forEach((led, i) => {
     const m = led.material as THREE.MeshStandardMaterial;
-    if (m.emissive) m.emissiveIntensity = 0.4 + Math.sin(t * 0.005 + i) * 0.3;
+    if (!m.emissive) return;
+    m.emissiveIntensity = reduce ? 0.5 : 0.4 + Math.sin(t * 0.005 + i) * 0.3;
   });
 }

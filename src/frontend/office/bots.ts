@@ -2,6 +2,11 @@ import * as THREE from "three";
 import { TEAM, deskPosition, loungePosition, type TeamMember, type BotId } from "../team";
 import type { LeisureSpot } from "./amenities";
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export type VisualState = "working" | "waiting" | "error" | "done" | "idle" | "pause";
 
 export interface BotRuntime {
@@ -237,7 +242,7 @@ export function updateBotMotion(bot: BotRuntime, dt: number) {
     g.position.x += (dx / dist) * step;
     g.position.z += (dz / dist) * step;
     g.rotation.y = Math.atan2(dx, dz);
-    g.position.y = Math.abs(Math.sin(performance.now() * 0.012)) * 0.04;
+    g.position.y = prefersReducedMotion() ? 0 : Math.abs(Math.sin(performance.now() * 0.012)) * 0.04;
   } else {
     bot.walking = false;
     g.position.y = bot.state === "idle" || bot.state === "pause" ? 0.02 : 0;

@@ -1,5 +1,5 @@
 import { OfficeState } from "./office-state";
-import { normalizeAgentName } from "../shared/roster";
+import { parseStatusUpdate } from "../shared/status";
 
 export { OfficeState };
 
@@ -110,16 +110,17 @@ export default {
       if (!requireToken(request, env)) return json({ error: "Unauthorized" }, 401);
       try {
         const stub = await getStub(env);
-        const raw = (await request.json()) as { agent?: string; state?: string; text?: string };
-        if (!raw.agent || !raw.state) {
-          return json({ error: "agent und state erforderlich" }, 400);
+        const raw = await request.json();
+        const parsed = parseStatusUpdate(raw);
+        if (!parsed.ok) {
+          return json({ error: parsed.error }, 400);
         }
         // Normalize in the Worker so new display-name aliases apply even if the
         // Durable Object isolate is still on a previous code revision.
         const bodyText = JSON.stringify({
-          agent: normalizeAgentName(String(raw.agent)),
-          state: raw.state,
-          text: raw.text ?? "",
+          agent: parsed.agent,
+          state: parsed.state,
+          text: parsed.text,
         });
         return stub.fetch(new Request("https://do/status", { method: "POST", body: bodyText, headers: { "content-type": "application/json" } }));
       } catch {

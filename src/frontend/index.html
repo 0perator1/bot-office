@@ -16,7 +16,7 @@
           <input id="password" type="password" name="password" required autofocus />
         </label>
         <button type="submit">Eintreten</button>
-        <p id="login-error" class="error" hidden></p>
+        <p id="login-error" class="error" hidden role="alert"></p>
       </form>
     </div>
 
@@ -25,14 +25,14 @@
         <header class="topbar">
           <div class="brand-row">
             <h1 class="brand"><span class="brand-accent">Meine</span> Bots</h1>
-            <div id="live-pill" class="live-pill">LIVE · …</div>
+            <div id="live-pill" class="live-pill" aria-live="polite">LIVE · …</div>
           </div>
-          <div id="counts" class="counts">–</div>
-          <div id="feed-warn" class="warn hidden">Feed still / Warnung</div>
+          <div id="counts" class="counts" aria-live="polite">–</div>
+          <div id="feed-warn" class="warn hidden" role="alert">Feed still / Warnung</div>
         </header>
 
         <main class="stage-card">
-          <canvas id="office"></canvas>
+          <canvas id="office" role="img" aria-label="Isometrisches 3D-Büro mit dem aktuellen Status der Bots"></canvas>
           <div id="overlays" class="overlays" aria-hidden="true"></div>
           <div id="sim-badge" class="sim-badge hidden">Simulation</div>
           <div class="stage-controls">

@@ -1,5 +1,10 @@
 # Bot Office
 
+[![CI](https://github.com/0perator1/bot-office/actions/workflows/ci.yml/badge.svg)](https://github.com/0perator1/bot-office/actions/workflows/ci.yml)
+[![Pages](https://img.shields.io/github/deployments/0perator1/bot-office/github-pages?label=demo)](https://0perator1.github.io/bot-office/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/0perator1/bot-office)](https://github.com/0perator1/bot-office/releases)
+
 ![Bot Office demo](docs/demo.gif)
 
 ### ▶ [Live demo: https://0perator1.github.io/bot-office/](https://0perator1.github.io/bot-office/)
@@ -61,6 +66,8 @@ npx wrangler secret put STATUS_TOKEN
 Then:
 
 ```bash
+npm run typecheck # TypeScript check for the app, Vite config and Vitest config
+npm test          # unit tests (Vitest)
 npm run dev       # build the client and run wrangler dev on http://127.0.0.1:8787
 npm run build     # Vite production build to dist/
 npm run build:demo   # static demo (simulated bots, no Worker/login) to dist-demo/, base /bot-office/ for GitHub Pages

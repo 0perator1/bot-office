@@ -1,6 +1,7 @@
 import { KNOWN_AGENTS, normalizeAgentName } from "../shared/roster";
+import { parseStatusUpdate, type AgentState } from "../shared/status";
 
-export type AgentState = "working" | "waiting" | "error" | "done" | "idle" | "pause";
+export type { AgentState };
 
 export interface AgentStatus {
   agent: string;
@@ -32,10 +33,6 @@ export interface OfficeSnapshot {
 const STALE_WORKING_MS = 10 * 60 * 1000;
 const QUIET_WARN_MS = 45 * 60 * 1000;
 
-function normalizeAgent(name: string): string {
-  return normalizeAgentName(name);
-}
-
 export class OfficeState implements DurableObject {
   private state: DurableObjectState;
 
@@ -52,24 +49,21 @@ export class OfficeState implements DurableObject {
     }
 
     if (request.method === "POST" && path === "/status") {
-      const body = (await request.json()) as {
-        agent?: string;
-        state?: string;
-        text?: string;
-      };
-      if (!body.agent || !body.state) {
-        return Response.json({ error: "agent und state erforderlich" }, { status: 400 });
+      let raw: unknown;
+      try {
+        raw = await request.json();
+      } catch {
+        return Response.json({ error: "ungültiger Body" }, { status: 400 });
       }
-      const state = body.state as AgentState;
-      if (!["working", "waiting", "error", "done", "idle", "pause"].includes(state)) {
-        return Response.json({ error: "ungültiger state" }, { status: 400 });
+      const parsed = parseStatusUpdate(raw);
+      if (!parsed.ok) {
+        return Response.json({ error: parsed.error }, { status: 400 });
       }
-      const text = String(body.text ?? "").slice(0, 120);
-      const agent = normalizeAgent(body.agent);
+      const { agent, state, text } = parsed;
       const entry: AgentStatus = {
         agent,
-        state: state === "done" ? "idle" : state,
-        text: state === "done" ? "" : text,
+        state,
+        text,
         updatedAt: Date.now(),
       };
       await this.state.storage.put(`agent:${agent}`, entry);
@@ -121,7 +115,7 @@ export class OfficeState implements DurableObject {
     const list = await this.state.storage.list<AgentStatus>({ prefix: "agent:" });
     const out: Record<string, AgentStatus> = {};
     for (const [key, v] of list) {
-      const canonical = normalizeAgent(v.agent);
+      const canonical = normalizeAgentName(v.agent);
       const entry: AgentStatus = { ...v, agent: canonical };
       const prev = out[canonical];
       if (!prev || entry.updatedAt >= prev.updatedAt) out[canonical] = entry;
