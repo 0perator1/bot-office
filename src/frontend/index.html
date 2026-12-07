@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Meine Bots</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="login" class="login hidden" aria-live="polite">
+      <form id="login-form" class="login-card" autocomplete="current-password">
+        <h1>Meine Bots</h1>
+        <p>Passwortgeschützt.</p>
+        <label>
+          Passwort
+          <input id="password" type="password" name="password" required autofocus />
+        </label>
+        <button type="submit">Eintreten</button>
+        <p id="login-error" class="error" hidden></p>
+      </form>
+    </div>
+
+    <div id="app" class="app hidden">
+      <div class="shell">
+        <header class="topbar">
+          <div class="brand-row">
+            <h1 class="brand"><span class="brand-accent">Meine</span> Bots</h1>
+            <div id="live-pill" class="live-pill">LIVE · …</div>
+          </div>
+          <div id="counts" class="counts">–</div>
+          <div id="feed-warn" class="warn hidden">Feed still / Warnung</div>
+        </header>
+
+        <main class="stage-card">
+          <canvas id="office"></canvas>
+          <div id="overlays" class="overlays" aria-hidden="true"></div>
+          <div id="sim-badge" class="sim-badge hidden">Simulation</div>
+          <div class="stage-controls">
+            <span class="controls-spacer"></span>
+            <button id="btn-simulate" type="button" class="btn-sim">Simulieren</button>
+          </div>
+          <div id="tooltip" class="tooltip hidden"></div>
+        </main>
+
+        <section class="usage-card" aria-label="Wochen-Nutzung">
+          <div class="usage-label">Wochen-Nutzung</div>
+          <div id="usage-main" class="usage-main">noch keine Daten</div>
+          <div id="usage-meta" class="usage-meta"></div>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

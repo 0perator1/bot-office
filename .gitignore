@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+.wrangler/
+.mf/
+
+# Local secrets and env files
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+.status-token
+.office-url
+secrets/
+
+# Logs and OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Screenshot output (keep the folder)
+shots/*
+!shots/.gitkeep
+
+# Editor / cache
+.idea/
+.vscode/
+*.tsbuildinfo

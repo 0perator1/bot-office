@@ -1,0 +1,23 @@
+name = "bot-office"
+main = "src/worker/index.ts"
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+account_id = "<YOUR_CLOUDFLARE_ACCOUNT_ID>"  # set this, or omit and use wrangler login
+workers_dev = true
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[durable_objects.bindings]]
+name = "OFFICE_STATE"
+class_name = "OfficeState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OfficeState"]
+
+[triggers]
+crons = ["*/5 * * * *"]
