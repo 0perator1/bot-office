@@ -6,6 +6,10 @@ A live 3D office that visualizes what Grok Bot agents are doing right now. Each 
 
 ![Bot office](docs/screenshot.png)
 
+## Built with Grok
+
+Bot Office is a live 3D dashboard for a team of ten specialized Grok Bot agents that run a home lab: a main assistant and router, plus bots for image work, research, smart home, network, 3D printing, mail, software updates, documents, and software development. Each agent reports its status (`working` / `waiting` / `done`) to a Cloudflare Worker with a Durable Object; the office then shows who is busy and what is waiting for a human. The project was built with Grok Bot.
+
 **Live demo:** After `npm run deploy`, the app is served on your `workers.dev` subdomain (password-protected).
 
 ## Stack
@@ -60,4 +64,6 @@ Optional: write the public URL to `.office-url` (gitignored) so the status scrip
 
 ## License
 
-All rights reserved. No license is granted.
+MIT-Lizenz, siehe [LICENSE](LICENSE). Copyright (c) 2026 0perator1.
+
+This project is released under the [MIT License](LICENSE). Copyright (c) 2026 0perator1.
