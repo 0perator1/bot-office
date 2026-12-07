@@ -13,13 +13,14 @@
     "preview:demo": "vite preview --config vite.config.ts --mode demo --host 127.0.0.1 --port 4173",
     "deploy": "npm run build && wrangler deploy",
     "shots": "node scripts/take-shots.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "three": "^0.170.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251011.0",
+    "@types/node": "^24.19.4",
     "@types/three": "^0.170.0",
     "concurrently": "^9.1.0",
     "playwright": "^1.48.0",
