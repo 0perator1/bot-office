@@ -39,6 +39,8 @@ function phaseAt(cycle: number, idx: number): Phase {
     return [
       { id: "Postfach", state: "working", text: "Übergabe an Leitung", handoff: true },
       { id: "Jarvis", state: "waiting", text: "Nimmt Übergabe entgegen" },
+      { id: "Update", state: "done", text: "" },
+      { id: "3D Druck", state: "done", text: "" },
     ];
   }
   if (cycle < 26) {
@@ -53,6 +55,7 @@ function phaseAt(cycle: number, idx: number): Phase {
       { id: "SmartHome", state: "waiting", text: "Wartet auf Freigabe" },
       { id: "Bilder", state: "waiting", text: "Wartet auf Freigabe" },
       { id: "Postfach", state: "pause", text: "kurze Pause" },
+      { id: "Recherche", state: "done", text: "" },
     ];
   }
   return [];

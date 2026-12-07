@@ -9,6 +9,8 @@
     "dev:client": "vite --config vite.config.ts",
     "build": "npm run build:client",
     "build:client": "vite build --config vite.config.ts",
+    "build:demo": "vite build --config vite.config.ts --mode demo",
+    "preview:demo": "vite preview --config vite.config.ts --mode demo --host 127.0.0.1 --port 4173",
     "deploy": "npm run build && wrangler deploy",
     "shots": "node scripts/take-shots.mjs",
     "typecheck": "tsc --noEmit"

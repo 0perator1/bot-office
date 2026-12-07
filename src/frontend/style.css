@@ -301,3 +301,6 @@ html, body {
   .shell { width: min(640px, 100%); }
   .stage-card { height: 68vh; min-height: 480px; max-height: 75vh; }
 }
+
+/* Static demo: simulation always runs, no toggle */
+body.demo .btn-sim { display: none; }

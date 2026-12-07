@@ -1,16 +1,22 @@
 # Bot Office
 
-Kurze Zusammenfassung: Ein 3D-Büro, das live zeigt, woran die Grok-Bot-Agenten gerade arbeiten.
+![Bot Office demo](docs/demo.gif)
+
+### ▶ [Live demo: https://0perator1.github.io/bot-office/](https://0perator1.github.io/bot-office/)
+
+The demo is a static build with simulated bot activity only (no backend, no login, no real data).
+
+Kurze Zusammenfassung: Ein 3D-Büro, das live zeigt, woran die Grok-Bot-Agenten gerade arbeiten. Die Demo oben läuft komplett im Browser mit simulierten Daten.
 
 A live 3D office that visualizes what Grok Bot agents are doing right now. Each bot has a desk in an isometric scene; status updates move them between working, waiting, idle, and break areas.
 
-![Bot office](docs/screenshot.png)
+![Bot office (high-res screenshot)](docs/screenshot.png)
 
 ## Built with Grok
 
 Bot Office is a live 3D dashboard for a team of ten specialized Grok Bot agents that run a home lab: a main assistant and router, plus bots for image work, research, smart home, network, 3D printing, mail, software updates, documents, and software development. Each agent reports its status (`working` / `waiting` / `done`) to a Cloudflare Worker with a Durable Object; the office then shows who is busy and what is waiting for a human. The project was built with Grok Bot.
 
-**Live demo:** After `npm run deploy`, the app is served on your `workers.dev` subdomain (password-protected).
+**Your own deployment:** After `npm run deploy`, the live (password-protected) app is served on your `workers.dev` subdomain. A real deployment shows live bot status; the public demo above only simulates it.
 
 ## Stack
 
@@ -57,6 +63,8 @@ Then:
 ```bash
 npm run dev       # build the client and run wrangler dev on http://127.0.0.1:8787
 npm run build     # Vite production build to dist/
+npm run build:demo   # static demo (simulated bots, no Worker/login) to dist-demo/, base /bot-office/ for GitHub Pages
+npm run preview:demo # serve that demo build locally at http://127.0.0.1:4173/bot-office/
 npm run deploy    # build + wrangler deploy
 ```
 

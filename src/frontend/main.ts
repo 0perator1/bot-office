@@ -17,6 +17,10 @@ import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
 
+/** Static demo build (`npm run build:demo`): no Worker, no login, simulated bots only. */
+const DEMO = import.meta.env.MODE === "demo";
+if (DEMO) document.body.classList.add("demo");
+
 const loginEl = document.getElementById("login")!;
 const appEl = document.getElementById("app")!;
 const form = document.getElementById("login-form") as HTMLFormElement;
@@ -487,7 +491,7 @@ function startOffice() {
     if (!sim) return;
     if (sim.active) sim.stop(); else sim.start();
   });
-  if (new URLSearchParams(location.search).get("simulate") === "1") sim.start();
+  if (DEMO || new URLSearchParams(location.search).get("simulate") === "1") sim.start();
 
   let last = performance.now();
   function frame(now: number) {
@@ -506,8 +510,25 @@ function startOffice() {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  poll();
-  window.setInterval(poll, 5000);
+  if (DEMO) {
+    demoTick();
+    window.setInterval(demoTick, 1000);
+  } else {
+    poll();
+    window.setInterval(poll, 5000);
+  }
+}
+
+/** Demo only: feed the dashboard with synthetic data instead of /api/state. */
+function demoTick() {
+  const now = Date.now();
+  applySnapshot({
+    agents: {},
+    usage: { remainingPercent: 72, remainingLabel: "Demo-Daten", resetsAt: null, updatedAt: now },
+    feed: { quietWarning: false, feedOk: true },
+    serverTime: now,
+  });
+  livePill.textContent = "DEMO · simulierte Aktivität";
 }
 
 form.addEventListener("submit", async (e) => {
@@ -527,7 +548,10 @@ form.addEventListener("submit", async (e) => {
   startOffice();
 });
 
-(async () => {
+if (DEMO) {
+  showApp();
+  startOffice();
+} else (async () => {
   try {
     const res = await api("/api/session");
     const data = await res.json() as { authenticated?: boolean };
