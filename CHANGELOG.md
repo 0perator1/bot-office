@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.3.0 — 2026-12-08
+
+- Tooling: ESLint (flat config, typescript-eslint) and Prettier with `npm run lint` and `npm run format:check`; the code base is formatted and lint-clean. CI runs both.
+- Bundle: Three.js is split into separate chunks, so the Vite "chunks larger than 500 kB" warning is gone. The demo still builds and renders; `npm run smoke:demo` is a headless Chromium check for it.
+- Tests: Worker route and Durable Object tests (login, session, token auth, status and usage validation, stale `working` expiry, quiet warning). 31 tests in total.
+- Dependencies: three 0.187, @types/three 0.187, @types/node 26, concurrently 10, playwright 1.65. `@cloudflare/workers-types` 5 is not adopted yet because it conflicts with the current wrangler peer range.
+- Docs: Quick start, architecture diagram (Mermaid), `CONTRIBUTING.md`, `SECURITY.md`.
+
 ## 1.2.0 — 2026-12-07
 
 - Unit tests with Vitest for status parsing and roster aliases. CI now runs `npm test` after the typecheck and before both production builds.
