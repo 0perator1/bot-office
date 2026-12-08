@@ -17,10 +17,12 @@ const host = new URL(base).hostname;
 let ip = "";
 try {
   const raw = execSync(
-    `python3 -c "import json,urllib.request; r=urllib.request.Request('https://cloudflare-dns.com/dns-query?name=${host}&type=A',headers={'accept':'application/dns-json'}); print(json.load(urllib.request.urlopen(r))['Answer'][0]['data'])"`
-  ).toString().trim();
+    `python3 -c "import json,urllib.request; r=urllib.request.Request('https://cloudflare-dns.com/dns-query?name=${host}&type=A',headers={'accept':'application/dns-json'}); print(json.load(urllib.request.urlopen(r))['Answer'][0]['data'])"`,
+  )
+    .toString()
+    .trim();
   if (raw) ip = raw;
-} catch (e) {
+} catch {
   console.error("Could not resolve host via DoH");
   process.exit(1);
 }

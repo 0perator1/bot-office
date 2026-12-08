@@ -3,9 +3,6 @@ import {
   deskPosition,
   loungePosition,
   type TeamMember as RosterMember,
-  type BotId,
-  type Accessory,
-  type WorkplaceTheme,
 } from "../shared/roster";
 
 export {

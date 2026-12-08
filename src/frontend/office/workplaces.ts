@@ -6,14 +6,22 @@ import type { WorkplaceTheme } from "../../shared/roster";
 
 function mat(color: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
   return new THREE.MeshStandardMaterial({
-    color, roughness: 0.88, metalness: 0.02, ...opts,
+    color,
+    roughness: 0.88,
+    metalness: 0.02,
+    ...opts,
   });
 }
 
 function box(
-  w: number, h: number, d: number, color: number,
-  x: number, y: number, z: number,
-  opts: Partial<THREE.MeshStandardMaterialParameters> = {}
+  w: number,
+  h: number,
+  d: number,
+  color: number,
+  x: number,
+  y: number,
+  z: number,
+  opts: Partial<THREE.MeshStandardMaterialParameters> = {},
 ) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
   m.position.set(x, y, z);
@@ -38,7 +46,12 @@ function emptyBuild(): WorkplaceBuild {
 
 function woodDesk(g: THREE.Group, w = 1.35, d = 0.7, y = 0.72, color = 0x8b5a2b) {
   g.add(box(w, 0.06, d, color, 0, y, 0, { roughness: 0.65 }));
-  for (const [lx, lz] of [[-w * 0.42, -d * 0.38], [w * 0.42, -d * 0.38], [-w * 0.42, d * 0.38], [w * 0.42, d * 0.38]] as [number, number][]) {
+  for (const [lx, lz] of [
+    [-w * 0.42, -d * 0.38],
+    [w * 0.42, -d * 0.38],
+    [-w * 0.42, d * 0.38],
+    [w * 0.42, d * 0.38],
+  ] as [number, number][]) {
     g.add(box(0.06, y, 0.06, 0x6b4423, lx, y / 2, lz));
   }
 }
@@ -49,7 +62,12 @@ function leatherChair(g: THREE.Group, x: number, z: number, rotY = Math.PI) {
   c.add(box(0.48, 0.55, 0.08, 0x3b2418, 0, 0.8, -0.2));
   c.add(box(0.08, 0.35, 0.4, 0x2c1810, -0.22, 0.7, 0));
   c.add(box(0.08, 0.35, 0.4, 0x2c1810, 0.22, 0.7, 0));
-  for (const [lx, lz] of [[-0.16, -0.16], [0.16, -0.16], [-0.16, 0.16], [0.16, 0.16]] as [number, number][]) {
+  for (const [lx, lz] of [
+    [-0.16, -0.16],
+    [0.16, -0.16],
+    [-0.16, 0.16],
+    [0.16, 0.16],
+  ] as [number, number][]) {
     c.add(box(0.04, 0.45, 0.04, 0x1a1a1a, lx, 0.22, lz));
   }
   // base
@@ -62,7 +80,8 @@ function leatherChair(g: THREE.Group, x: number, z: number, rotY = Math.PI) {
 function monitor(g: THREE.Group, x: number, y: number, z: number, w = 0.55, h = 0.38, out?: THREE.Mesh[]) {
   g.add(box(w + 0.04, h + 0.04, 0.04, 0x1e293b, x, y, z));
   const screen = box(w, h, 0.02, 0x0f172a, x, y, z + 0.025, {
-    emissive: 0x1e3a5f, emissiveIntensity: 0.45,
+    emissive: 0x1e3a5f,
+    emissiveIntensity: 0.45,
   });
   g.add(screen);
   out?.push(screen);
@@ -107,7 +126,7 @@ function teamWallScreen(g: THREE.Group, x: number, y: number, z: number, screens
   g.add(box(1.15, 0.92, 0.06, 0x1e293b, x, y, z));
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(1.05, 0.82),
-    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }),
   );
   screen.position.set(x, y, z + 0.04);
   g.add(screen);
@@ -173,7 +192,12 @@ function buildResearch(): WorkplaceBuild {
   const b = emptyBuild();
   const g = b.root;
   woodDesk(g, 1.5, 0.7, 0.72, 0xe8e4dc);
-  for (const [lx, lz] of [[-0.6, -0.28], [0.6, -0.28], [-0.6, 0.28], [0.6, 0.28]] as [number, number][]) {
+  for (const [lx, lz] of [
+    [-0.6, -0.28],
+    [0.6, -0.28],
+    [-0.6, 0.28],
+    [0.6, 0.28],
+  ] as [number, number][]) {
     g.add(box(0.05, 0.72, 0.05, 0xd4d0c8, lx, 0.36, lz));
   }
   monitor(g, -0.3, 1.1, -0.22, 0.48, 0.34, b.screens);
@@ -184,7 +208,9 @@ function buildResearch(): WorkplaceBuild {
   for (let i = 0; i < 12; i++) {
     const row = Math.floor(i / 6);
     const col = i % 6;
-    g.add(box(0.08, 0.28, 0.22, bookColors[i % bookColors.length], -1.4 + col * 0.1, 0.35 + row * 0.45, -0.85));
+    g.add(
+      box(0.08, 0.28, 0.22, bookColors[i % bookColors.length], -1.4 + col * 0.1, 0.35 + row * 0.45, -0.85),
+    );
   }
   // globe
   const globe = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), mat(0x3b82f6, { roughness: 0.55 }));
@@ -207,7 +233,7 @@ function buildResearch(): WorkplaceBuild {
   // magnifier on desk
   const lens = new THREE.Mesh(
     new THREE.TorusGeometry(0.08, 0.015, 8, 16),
-    mat(0xcbd5e1, { metalness: 0.4, roughness: 0.35 })
+    mat(0xcbd5e1, { metalness: 0.4, roughness: 0.35 }),
   );
   lens.position.set(-0.7, 0.8, 0.15);
   lens.rotation.x = Math.PI / 2.5;
@@ -234,20 +260,24 @@ function buildHome(): WorkplaceBuild {
   // wall tablet on the back edge (toward Netzwerk); shifted left of the wallbox
   g.add(box(0.55, 0.4, 0.04, 0x1e293b, 0.0, 1.4, -1.1));
   const tab = box(0.48, 0.34, 0.02, 0x0f172a, 0.0, 1.4, -1.07, {
-    emissive: 0x14532d, emissiveIntensity: 0.35,
+    emissive: 0x14532d,
+    emissiveIntensity: 0.35,
   });
   g.add(tab);
   b.screens.push(tab);
   for (let i = 0; i < 3; i++) {
-    g.add(box(0.08, 0.08, 0.02, 0xfbbf24, -0.2 + i * 0.16, 1.45, -1.05, {
-      emissive: 0xf59e0b, emissiveIntensity: 0.6,
-    }));
+    g.add(
+      box(0.08, 0.08, 0.02, 0xfbbf24, -0.2 + i * 0.16, 1.45, -1.05, {
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.6,
+      }),
+    );
   }
   // floor lamp
   g.add(box(0.06, 1.2, 0.06, 0x78716c, -1.15, 0.6, 0.7));
   const shade = new THREE.Mesh(
     new THREE.CylinderGeometry(0.18, 0.22, 0.2, 12),
-    mat(0xfef3c7, { emissive: 0xfde68a, emissiveIntensity: 0.25 })
+    mat(0xfef3c7, { emissive: 0xfde68a, emissiveIntensity: 0.25 }),
   );
   shade.position.set(-1.15, 1.3, 0.7);
   g.add(shade);
@@ -271,13 +301,15 @@ function buildNetwork(): WorkplaceBuild {
   g.add(box(0.55, 1.55, 0.48, 0x0f172a, 1.05, 0.78, -0.55));
   for (let i = 0; i < 7; i++) {
     const led = box(0.42, 0.05, 0.02, 0x22c55e, 1.05, 0.28 + i * 0.18, -0.3, {
-      emissive: 0x16a34a, emissiveIntensity: 0.7,
+      emissive: 0x16a34a,
+      emissiveIntensity: 0.7,
     });
     g.add(led);
     b.serverLights.push(led);
     // tiny status LEDs
     const c2 = box(0.04, 0.04, 0.02, 0x3b82f6, 1.22, 0.28 + i * 0.18, -0.3, {
-      emissive: 0x2563eb, emissiveIntensity: 0.8,
+      emissive: 0x2563eb,
+      emissiveIntensity: 0.8,
     });
     g.add(c2);
     b.serverLights.push(c2);
@@ -292,16 +324,16 @@ function buildNetwork(): WorkplaceBuild {
   }
   // wall AP
   g.add(box(0.35, 0.12, 0.08, 0xf8fafc, 0.2, 1.7, -1.15));
-  g.add(box(0.08, 0.08, 0.04, 0x22c55e, 0.2, 1.7, -1.1, {
-    emissive: 0x16a34a, emissiveIntensity: 0.5,
-  }));
+  g.add(
+    box(0.08, 0.08, 0.04, 0x22c55e, 0.2, 1.7, -1.1, {
+      emissive: 0x16a34a,
+      emissiveIntensity: 0.5,
+    }),
+  );
   // cable spool shelf
   g.add(box(0.55, 0.9, 0.35, 0x57534e, -1.15, 0.45, -0.7));
   for (let i = 0; i < 3; i++) {
-    const spool = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12),
-      mat(cableColors[i])
-    );
+    const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 12), mat(cableColors[i]));
     spool.rotation.z = Math.PI / 2;
     spool.position.set(-1.15, 0.3 + i * 0.25, -0.55);
     g.add(spool);
@@ -317,17 +349,22 @@ function buildAtelier(): WorkplaceBuild {
   woodDesk(g, 1.2, 0.65, 0.72, 0xe7e5e4);
   // drawing tablet
   g.add(box(0.45, 0.03, 0.3, 0x1e293b, -0.2, 0.76, 0.05));
-  g.add(box(0.38, 0.01, 0.24, 0x0f172a, -0.2, 0.78, 0.05, {
-    emissive: 0x1e293b, emissiveIntensity: 0.3,
-  }));
-  // palette
-  const pal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14, 0.14, 0.03, 10),
-    mat(0xf5f5f4)
+  g.add(
+    box(0.38, 0.01, 0.24, 0x0f172a, -0.2, 0.78, 0.05, {
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.3,
+    }),
   );
+  // palette
+  const pal = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 10), mat(0xf5f5f4));
   pal.position.set(0.4, 0.78, 0.1);
   g.add(pal);
-  for (const [cx, cz, col] of [[-0.05, 0.04, 0xef4444], [0.05, 0.04, 0x3b82f6], [0, -0.05, 0xfbbf24], [-0.06, -0.04, 0x22c55e]] as [number, number, number][]) {
+  for (const [cx, cz, col] of [
+    [-0.05, 0.04, 0xef4444],
+    [0.05, 0.04, 0x3b82f6],
+    [0, -0.05, 0xfbbf24],
+    [-0.06, -0.04, 0x22c55e],
+  ] as [number, number, number][]) {
     const dab = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), mat(col));
     dab.position.set(0.4 + cx, 0.81, 0.1 + cz);
     g.add(dab);
@@ -343,9 +380,12 @@ function buildAtelier(): WorkplaceBuild {
   g.add(box(0.18, 0.08, 0.02, 0xfbbf24, -0.78, 0.85, -0.46));
   // softbox
   g.add(box(0.08, 1.1, 0.08, 0x374151, 1.15, 0.55, 0.3));
-  g.add(box(0.45, 0.45, 0.12, 0xf8fafc, 1.15, 1.25, 0.3, {
-    emissive: 0xfefce8, emissiveIntensity: 0.4,
-  }));
+  g.add(
+    box(0.45, 0.45, 0.12, 0xf8fafc, 1.15, 1.25, 0.3, {
+      emissive: 0xfefce8,
+      emissiveIntensity: 0.4,
+    }),
+  );
   // picture frames
   g.add(box(0.35, 0.45, 0.04, 0x78716c, 0.3, 1.4, -1.15));
   g.add(box(0.28, 0.36, 0.02, 0x93c5fd, 0.3, 1.4, -1.12));
@@ -392,10 +432,7 @@ function buildWorkshop(): WorkplaceBuild {
   g.add(box(0.5, 1.1, 0.35, 0x44403c, 1.1, 0.55, -0.65));
   const filColors = [0xef4444, 0x3b82f6, 0x22c55e, 0xf59e0b, 0xa855f7, 0xf8fafc];
   for (let i = 0; i < 6; i++) {
-    const spool = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.1, 0.1, 0.1, 12),
-      mat(filColors[i])
-    );
+    const spool = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 12), mat(filColors[i]));
     spool.rotation.z = Math.PI / 2;
     spool.position.set(1.1, 0.25 + (i % 3) * 0.3, -0.5 + Math.floor(i / 3) * 0.22);
     g.add(spool);
@@ -411,7 +448,6 @@ function buildWorkshop(): WorkplaceBuild {
   g.add(box(0.06, 0.45, 0.06, 0x44403c, 0.35, 0.22, 0.75));
   return b;
 }
-
 
 function buildUpdates(): WorkplaceBuild {
   const b = emptyBuild();
@@ -448,7 +484,7 @@ function buildUpdates(): WorkplaceBuild {
   g.add(box(0.62, 0.42, 0.04, 0x1e293b, -0.15, 1.08, -0.18));
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.56, 0.36),
-    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }),
   );
   screen.position.set(-0.15, 1.08, -0.15);
   g.add(screen);
@@ -471,7 +507,7 @@ function buildUpdates(): WorkplaceBuild {
   const icon = new THREE.Group();
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(0.1, 0.022, 8, 20, Math.PI * 1.5),
-    mat(0x0ea5e9, { emissive: 0x0284c7, emissiveIntensity: 0.35 })
+    mat(0x0ea5e9, { emissive: 0x0284c7, emissiveIntensity: 0.35 }),
   );
   ring.rotation.x = -Math.PI / 2.2;
   icon.add(ring);
@@ -490,15 +526,24 @@ function buildUpdates(): WorkplaceBuild {
 
   // wall status board
   g.add(box(0.7, 0.45, 0.05, 0x1e293b, 0.1, 1.45, -1.15));
-  g.add(box(0.55, 0.08, 0.02, 0x22c55e, 0.1, 1.52, -1.12, {
-    emissive: 0x16a34a, emissiveIntensity: 0.5,
-  }));
-  g.add(box(0.4, 0.08, 0.02, 0x3b82f6, 0.1, 1.4, -1.12, {
-    emissive: 0x2563eb, emissiveIntensity: 0.45,
-  }));
-  g.add(box(0.25, 0.08, 0.02, 0xf59e0b, 0.1, 1.28, -1.12, {
-    emissive: 0xd97706, emissiveIntensity: 0.4,
-  }));
+  g.add(
+    box(0.55, 0.08, 0.02, 0x22c55e, 0.1, 1.52, -1.12, {
+      emissive: 0x16a34a,
+      emissiveIntensity: 0.5,
+    }),
+  );
+  g.add(
+    box(0.4, 0.08, 0.02, 0x3b82f6, 0.1, 1.4, -1.12, {
+      emissive: 0x2563eb,
+      emissiveIntensity: 0.45,
+    }),
+  );
+  g.add(
+    box(0.25, 0.08, 0.02, 0xf59e0b, 0.1, 1.28, -1.12, {
+      emissive: 0xd97706,
+      emissiveIntensity: 0.4,
+    }),
+  );
 
   // chair
   g.add(box(0.36, 0.05, 0.36, 0x1f2937, 0, 0.42, 0.7));
@@ -506,23 +551,31 @@ function buildUpdates(): WorkplaceBuild {
   return b;
 }
 
-
 function codeMonitor(
-  g: THREE.Group, x: number, y: number, z: number,
-  w = 0.52, h = 0.36, out?: THREE.Mesh[]
+  g: THREE.Group,
+  x: number,
+  y: number,
+  z: number,
+  w = 0.52,
+  h = 0.36,
+  out?: THREE.Mesh[],
 ) {
   g.add(box(w + 0.04, h + 0.04, 0.04, 0x1e293b, x, y, z));
   const screen = box(w, h, 0.02, 0x022c22, x, y, z + 0.025, {
-    emissive: 0x14532d, emissiveIntensity: 0.55,
+    emissive: 0x14532d,
+    emissiveIntensity: 0.55,
   });
   g.add(screen);
   out?.push(screen);
   const lines = [0.85, 0.7, 0.55, 0.9, 0.4, 0.65];
   for (let i = 0; i < lines.length; i++) {
     const lw = w * lines[i] * 0.72;
-    g.add(box(lw, 0.016, 0.01, 0x4ade80, x - (w - lw) * 0.28, y + h * 0.32 - i * 0.048, z + 0.04, {
-      emissive: 0x22c55e, emissiveIntensity: 0.35,
-    }));
+    g.add(
+      box(lw, 0.016, 0.01, 0x4ade80, x - (w - lw) * 0.28, y + h * 0.32 - i * 0.048, z + 0.04, {
+        emissive: 0x22c55e,
+        emissiveIntensity: 0.35,
+      }),
+    );
   }
   g.add(box(0.08, 0.12, 0.08, 0x64748b, x, y - h * 0.5 - 0.08, z));
   g.add(box(0.22, 0.03, 0.14, 0x475569, x, y - h * 0.5 - 0.14, z + 0.02));
@@ -547,10 +600,10 @@ function buildSecretariat(): WorkplaceBuild {
 
   // Ablagefächer (stacked trays)
   g.add(box(0.34, 0.025, 0.26, 0x64748b, 0.42, 0.775, 0.12));
-  g.add(box(0.30, 0.02, 0.22, 0xf1f5f9, 0.42, 0.80, 0.12));
-  g.add(box(0.34, 0.05, 0.015, 0x64748b, 0.42, 0.80, 0.0));
+  g.add(box(0.3, 0.02, 0.22, 0xf1f5f9, 0.42, 0.8, 0.12));
+  g.add(box(0.34, 0.05, 0.015, 0x64748b, 0.42, 0.8, 0.0));
   g.add(box(0.34, 0.025, 0.26, 0x94a3b8, 0.42, 0.86, 0.12));
-  g.add(box(0.30, 0.02, 0.22, 0xfef3c7, 0.42, 0.885, 0.12));
+  g.add(box(0.3, 0.02, 0.22, 0xfef3c7, 0.42, 0.885, 0.12));
   g.add(box(0.34, 0.05, 0.015, 0x94a3b8, 0.42, 0.885, 0.0));
 
   // printer / scanner on the right, clear of the back-right plant (even column)
@@ -562,9 +615,12 @@ function buildSecretariat(): WorkplaceBuild {
   b.animators.push((t) => {
     paper.position.z = 0.29 + Math.sin(t * 2) * 0.05;
   });
-  g.add(box(0.04, 0.015, 0.04, 0x22c55e, 1.14, 0.41, 0.07, {
-    emissive: 0x16a34a, emissiveIntensity: 0.5,
-  }));
+  g.add(
+    box(0.04, 0.015, 0.04, 0x22c55e, 1.14, 0.41, 0.07, {
+      emissive: 0x16a34a,
+      emissiveIntensity: 0.5,
+    }),
+  );
 
   // binder shelf against the left office wall, facing into the room
   g.add(box(0.32, 1.2, 0.55, 0x78716c, -1.2, 0.6, -0.35));
@@ -598,7 +654,7 @@ function buildDev(): WorkplaceBuild {
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 10; c++) {
       const accent = r === 2 && c === 4;
-      g.add(box(0.038, 0.02, 0.038, accent ? 0x4f46e5 : 0xe4e4e7, -0.2 + c * 0.045, 0.80, 0.06 + r * 0.045));
+      g.add(box(0.038, 0.02, 0.038, accent ? 0x4f46e5 : 0xe4e4e7, -0.2 + c * 0.045, 0.8, 0.06 + r * 0.045));
     }
   }
 
@@ -611,7 +667,7 @@ function buildDev(): WorkplaceBuild {
   coffee.position.set(0.55, 0.875, 0.12);
   g.add(coffee);
   const handle = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 10, Math.PI), mat(0xf8fafc));
-  handle.position.set(0.60, 0.83, 0.12);
+  handle.position.set(0.6, 0.83, 0.12);
   handle.rotation.y = Math.PI / 2;
   g.add(handle);
 
@@ -629,9 +685,12 @@ function buildDev(): WorkplaceBuild {
 
   // small PC tower
   g.add(box(0.18, 0.42, 0.32, 0x18181b, 0.85, 0.22, 0.05));
-  g.add(box(0.04, 0.04, 0.02, 0x22c55e, 0.95, 0.35, 0.05, {
-    emissive: 0x16a34a, emissiveIntensity: 0.6,
-  }));
+  g.add(
+    box(0.04, 0.04, 0.02, 0x22c55e, 0.95, 0.35, 0.05, {
+      emissive: 0x16a34a,
+      emissiveIntensity: 0.6,
+    }),
+  );
 
   // chair
   g.add(box(0.36, 0.05, 0.36, 0x1f2937, 0, 0.42, 0.72));

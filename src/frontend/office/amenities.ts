@@ -29,10 +29,7 @@ export interface AmenitiesHandles {
 }
 
 /** Minimal amenities — leisure spots for pause state only; no neon/fox/arcade/TV */
-export function createAmenities(
-  scene: THREE.Scene,
-  _opts: { lowDetail?: boolean } = {}
-): AmenitiesHandles {
+export function createAmenities(scene: THREE.Scene, _opts: { lowDetail?: boolean } = {}): AmenitiesHandles {
   void scene;
   const leisureSpots: LeisureSpot[] = [];
   const lounge = moduleCenter(getModule("lounge-l"));

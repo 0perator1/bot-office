@@ -20,7 +20,7 @@ const DEMO_LINES: Record<BotId, string[]> = {
   Bilder: ["Skizziert Motiv", "Rendert Variante", "Bereitet Export vor"],
   "3D Druck": ["Druckt Modell", "Prüft Schicht", "Wechselt Filament"],
   Update: ["Prüft Patches", "Spielt Update ein", "Prüft Versionen"],
-  "Sekretärin": ["Sortiert Akten", "Bereitet Schreiben vor", "Prüft Dokumente"],
+  Sekretärin: ["Sortiert Akten", "Bereitet Schreiben vor", "Prüft Dokumente"],
   Entwicklung: ["Schreibt Code", "Behebt Fehler", "Prüft Build"],
 };
 
@@ -64,7 +64,7 @@ function phaseAt(cycle: number, idx: number): Phase {
 export function createSimulator(
   bots: Map<BotId, BotRuntime>,
   scene: THREE.Scene,
-  onChange: (active: boolean) => void
+  onChange: (active: boolean) => void,
 ): SimController {
   let active = false;
   let t0 = 0;
@@ -104,7 +104,9 @@ export function createSimulator(
   }
 
   return {
-    get active() { return active; },
+    get active() {
+      return active;
+    },
     start,
     stop,
     tick,

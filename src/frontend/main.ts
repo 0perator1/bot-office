@@ -1,8 +1,4 @@
-import {
-  createOffice,
-  updateResearchScreens,
-  blinkServers,
-} from "./office/scene";
+import { createOffice, updateResearchScreens, blinkServers } from "./office/scene";
 import {
   createBots,
   applyBotStatus,
@@ -65,15 +61,20 @@ function showApp() {
 function formatBerlinTime(ts: number | null | undefined): string {
   if (!ts) return "–";
   return new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit",
+    timeZone: "Europe/Berlin",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(new Date(ts));
 }
 
 function formatBerlinStamp(ts: number | null | undefined): string {
   if (!ts) return "";
   return new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit",
-    hour: "2-digit", minute: "2-digit",
+    timeZone: "Europe/Berlin",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
   }).format(new Date(ts));
 }
 
@@ -116,7 +117,9 @@ function pickBubbleIds(): Set<string> {
   const rank = (s: VisualState) =>
     s === "error" ? 0 : s === "waiting" ? 1 : s === "working" ? 2 : s === "pause" ? 3 : 9;
   const cands = [...bots.values()]
-    .filter((b) => b.state === "working" || b.state === "waiting" || b.state === "error" || b.state === "pause")
+    .filter(
+      (b) => b.state === "working" || b.state === "waiting" || b.state === "error" || b.state === "pause",
+    )
     .sort((a, b) => rank(a.state) - rank(b.state) || a.id.localeCompare(b.id));
   return new Set(cands.slice(0, 2).map((b) => b.id));
 }
@@ -164,9 +167,12 @@ function projectOverlays() {
   type Pt = {
     id: string;
     el: HTMLDivElement;
-    ax: number; ay: number; // bot anchor (head)
-    x: number; y: number;   // label bottom-center (anchor of transform -50%,-100%)
-    pw: number; ph: number; // label box size
+    ax: number;
+    ay: number; // bot anchor (head)
+    x: number;
+    y: number; // label bottom-center (anchor of transform -50%,-100%)
+    pw: number;
+    ph: number; // label box size
     hide: boolean;
   };
   const pts: Pt[] = [];
@@ -194,9 +200,15 @@ function projectOverlays() {
     const bw = Math.max(el.offsetWidth, 56);
     const bh = Math.max(el.offsetHeight, 22);
     pts.push({
-      id: bot.id, el, ax, ay,
-      x: ax, y: ay - 10,
-      pw: bw, ph: bh, hide,
+      id: bot.id,
+      el,
+      ax,
+      ay,
+      x: ax,
+      y: ay - 10,
+      pw: bw,
+      ph: bh,
+      hide,
     });
   }
 
@@ -237,7 +249,7 @@ function projectOverlays() {
           }
           // If still likely stuck (very similar ay), also nudge sideways a bit
           if (Math.abs(a.ax - b.ax) < 36) {
-            const side = (overlapX * 0.25 + 2);
+            const side = overlapX * 0.25 + 2;
             if (a.ax <= b.ax) {
               a.x -= side;
               b.x += side;
@@ -260,8 +272,8 @@ function projectOverlays() {
       }
     }
     for (const p of visible) {
-      let dx = p.x - p.ax;
-      let dy = p.y - p.ay;
+      const dx = p.x - p.ax;
+      const dy = p.y - p.ay;
       const dist = Math.hypot(dx, dy);
       if (dist > maxDist) {
         p.x = p.ax + (dx / dist) * maxDist;
@@ -363,9 +375,7 @@ function applySnapshot(data: {
           Object.keys(data.agents).find((k) => {
             const lk = k.toLowerCase();
             return (
-              lk === member.id.toLowerCase() ||
-              lk === member.label.toLowerCase() ||
-              aliasKeys.includes(lk)
+              lk === member.id.toLowerCase() || lk === member.label.toLowerCase() || aliasKeys.includes(lk)
             );
           }) || ""
         ];
@@ -374,15 +384,17 @@ function applySnapshot(data: {
         continue;
       }
       const allowed: VisualState[] = ["working", "waiting", "error", "done", "idle", "pause"];
-      const state = (allowed.includes(remote.state as VisualState)
-        ? remote.state
-        : "idle") as VisualState;
+      const state = (allowed.includes(remote.state as VisualState) ? remote.state : "idle") as VisualState;
       const handoff = /übergabe|handoff|leitung/i.test(remote.text || "");
       applyBotStatus(bot, state, remote.text || "", office.scene, { handoff });
     }
   }
 
-  let working = 0, waiting = 0, idle = 0, error = 0, pause = 0;
+  let working = 0,
+    waiting = 0,
+    idle = 0,
+    error = 0,
+    pause = 0;
   for (const member of TEAM) {
     const st = bots.get(member.id)!.state;
     if (st === "working") working++;
@@ -417,7 +429,8 @@ function applySnapshot(data: {
         ? `${u.remainingPercent.toLocaleString("de-DE", { maximumFractionDigits: 1 })} % übrig`
         : null;
     const main = [u.remainingLabel || pctStr, u.resetsAt ? `Reset ${u.resetsAt}` : null]
-      .filter(Boolean).join(" · ");
+      .filter(Boolean)
+      .join(" · ");
     usageMain.textContent = main || "noch keine Daten";
     usageMeta.textContent = u.updatedAt ? `Stand ${formatBerlinStamp(u.updatedAt)} Uhr` : "";
     office.setUsageTexture(u.remainingPercent);
@@ -437,7 +450,10 @@ function applySnapshot(data: {
 async function poll() {
   try {
     const res = await api("/api/state");
-    if (res.status === 401) { showLogin(); return; }
+    if (res.status === 401) {
+      showLogin();
+      return;
+    }
     if (!res.ok) throw new Error("state " + res.status);
     applySnapshot(await res.json());
   } catch {
@@ -476,7 +492,10 @@ function startOffice() {
     for (const bot of bots.values()) {
       const objs: THREE.Object3D[] = [];
       bot.group.traverse((o) => objs.push(o));
-      if (raycaster.intersectObjects(objs, false).length) { hit = bot; break; }
+      if (raycaster.intersectObjects(objs, false).length) {
+        hit = bot;
+        break;
+      }
     }
     if (hit) {
       tooltip.classList.remove("hidden");
@@ -489,7 +508,8 @@ function startOffice() {
 
   btnSim.addEventListener("click", () => {
     if (!sim) return;
-    if (sim.active) sim.stop(); else sim.start();
+    if (sim.active) sim.stop();
+    else sim.start();
   });
   if (DEMO || new URLSearchParams(location.search).get("simulate") === "1") sim.start();
 
@@ -551,11 +571,16 @@ form.addEventListener("submit", async (e) => {
 if (DEMO) {
   showApp();
   startOffice();
-} else (async () => {
-  try {
-    const res = await api("/api/session");
-    const data = await res.json() as { authenticated?: boolean };
-    if (data.authenticated) { showApp(); startOffice(); }
-    else showLogin();
-  } catch { showLogin(); }
-})();
+} else
+  (async () => {
+    try {
+      const res = await api("/api/session");
+      const data = (await res.json()) as { authenticated?: boolean };
+      if (data.authenticated) {
+        showApp();
+        startOffice();
+      } else showLogin();
+    } catch {
+      showLogin();
+    }
+  })();

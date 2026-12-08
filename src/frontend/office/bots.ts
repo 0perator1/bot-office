@@ -3,8 +3,7 @@ import { TEAM, deskPosition, loungePosition, type TeamMember, type BotId } from 
 import type { LeisureSpot } from "./amenities";
 
 function prefersReducedMotion(): boolean {
-  return typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 export type VisualState = "working" | "waiting" | "error" | "done" | "idle" | "pause";
@@ -40,8 +39,16 @@ function accessoryMesh(kind: TeamMember["accessory"]): THREE.Object3D {
     band.rotation.z = Math.PI / 2;
     band.position.y = 0.7;
     g.add(band);
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matte(0xf97316)).translateX(-0.18).translateY(0.6));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matte(0xf97316)).translateX(0.18).translateY(0.6));
+    g.add(
+      new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matte(0xf97316))
+        .translateX(-0.18)
+        .translateY(0.6),
+    );
+    g.add(
+      new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), matte(0xf97316))
+        .translateX(0.18)
+        .translateY(0.6),
+    );
   } else if (kind === "envelope") {
     const e = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.03), matte(0xf1f5f9));
     e.position.set(0.24, 0.38, 0.18);
@@ -51,9 +58,13 @@ function accessoryMesh(kind: TeamMember["accessory"]): THREE.Object3D {
     ring.position.set(0.26, 0.4, 0.16);
     g.add(ring);
   } else if (kind === "bulb") {
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), matte(0xfde68a, {
-      emissive: 0xfbbf24, emissiveIntensity: 0.35,
-    }));
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 12, 10),
+      matte(0xfde68a, {
+        emissive: 0xfbbf24,
+        emissiveIntensity: 0.35,
+      }),
+    );
     bulb.position.set(0.24, 0.48, 0.14);
     g.add(bulb);
   } else if (kind === "router") {
@@ -72,7 +83,7 @@ function accessoryMesh(kind: TeamMember["accessory"]): THREE.Object3D {
   } else if (kind === "refresh") {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(0.08, 0.018, 8, 18, Math.PI * 1.55),
-      matte(0x0ea5e9, { emissive: 0x0284c7, emissiveIntensity: 0.25 })
+      matte(0x0ea5e9, { emissive: 0x0284c7, emissiveIntensity: 0.25 }),
     );
     ring.position.set(0.26, 0.42, 0.16);
     g.add(ring);
@@ -150,9 +161,7 @@ export function setLeisureSpots(spots: LeisureSpot[]) {
 
 function pickLeisureSpot(preferKind?: LeisureSpot["kind"]): LeisureSpot | null {
   if (!leisureSpots.length) return null;
-  const preferred = preferKind
-    ? leisureSpots.filter((s) => s.kind === preferKind)
-    : [];
+  const preferred = preferKind ? leisureSpots.filter((s) => s.kind === preferKind) : [];
   const pool = preferred.length ? preferred : leisureSpots;
   return pool[Math.floor(Math.random() * pool.length)];
 }
@@ -212,7 +221,7 @@ export function applyBotStatus(
   state: VisualState,
   text: string,
   _scene: THREE.Scene,
-  opts: { handoff?: boolean } = {}
+  opts: { handoff?: boolean } = {},
 ) {
   const prev = bot.state;
   bot.state = state;

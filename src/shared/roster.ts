@@ -11,15 +11,7 @@ export const MODULE_SIZE = 3.5;
 export const GRID_COLS = 5;
 export const GRID_ROWS = 3;
 
-export type ModuleKind =
-  | "glass"
-  | "desk"
-  | "lounge"
-  | "free"
-  | "hq"
-  | "meeting"
-  | "kitchen"
-  | "research";
+export type ModuleKind = "glass" | "desk" | "lounge" | "free" | "hq" | "meeting" | "kitchen" | "research";
 
 export interface OfficeModule {
   id: string;
@@ -75,7 +67,10 @@ export function getModule(id: string): OfficeModule {
 export function officeBounds(): { minX: number; maxX: number; minZ: number; maxZ: number } {
   const half = MODULE_SIZE / 2;
   const pad = 0.45;
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity;
   for (const m of MODULES) {
     const c = moduleCenter(m);
     minX = Math.min(minX, c.x - half);
@@ -170,7 +165,7 @@ export const AGENT_ALIASES: Record<string, BotId> = {
   updates: "Update",
   "update spezialist": "Update",
   // Sekretariat / Entwicklung
-  "sekretärin": "Sekretärin",
+  sekretärin: "Sekretärin",
   sekretaerin: "Sekretärin",
   entwicklung: "Entwicklung",
   dev: "Entwicklung",
@@ -296,7 +291,7 @@ export const TEAM: TeamMember[] = [
     accessory: "code",
     moduleId: "free-3",
     loungeModuleId: "lounge-r",
-    loungeOffset: { x: -0.90, z: -0.70 },
+    loungeOffset: { x: -0.9, z: -0.7 },
   },
 ];
 

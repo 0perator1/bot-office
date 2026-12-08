@@ -1,13 +1,5 @@
 import * as THREE from "three";
-import {
-  MODULES,
-  MODULE_SIZE,
-  moduleCenter,
-  getModule,
-  officeBounds,
-  TEAM,
-  type OfficeModule,
-} from "../team";
+import { MODULES, MODULE_SIZE, moduleCenter, officeBounds, TEAM, type OfficeModule } from "../team";
 import { createAmenities, type AmenitiesHandles, type DashboardData } from "./amenities";
 import { buildWorkplace } from "./workplaces";
 import { buildKitchen } from "./kitchen";
@@ -25,9 +17,14 @@ function mat(color: number, opts: Partial<THREE.MeshStandardMaterialParameters> 
 }
 
 function box(
-  w: number, h: number, d: number, color: number,
-  x: number, y: number, z: number,
-  opts: Partial<THREE.MeshStandardMaterialParameters> = {}
+  w: number,
+  h: number,
+  d: number,
+  color: number,
+  x: number,
+  y: number,
+  z: number,
+  opts: Partial<THREE.MeshStandardMaterialParameters> = {},
 ) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
   m.position.set(x, y, z);
@@ -53,7 +50,7 @@ function woodFloorTexture(): THREE.CanvasTexture {
     ctx.moveTo(0, y + 34);
     ctx.lineTo(512, y + 34);
     ctx.stroke();
-    for (let x = (y % 72 === 0 ? 0 : 36); x < 512; x += 72) {
+    for (let x = y % 72 === 0 ? 0 : 36; x < 512; x += 72) {
       ctx.strokeStyle = "rgba(100,65,30,0.12)";
       ctx.strokeRect(x, y, 70, 32);
     }
@@ -89,7 +86,7 @@ function carpetLabel(text: string, free = false): THREE.Mesh {
   tex.colorSpace = THREE.SRGBColorSpace;
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(MODULE_SIZE * 0.72, MODULE_SIZE * 0.18),
-    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
   );
   mesh.rotation.x = -Math.PI / 2;
   return mesh;
@@ -100,14 +97,14 @@ function plant(x: number, z: number, scale = 1): THREE.Group {
   const g = new THREE.Group();
   const pot = new THREE.Mesh(
     new THREE.CylinderGeometry(0.16 * scale, 0.2 * scale, 0.22 * scale, 12),
-    mat(0xc4784a, { roughness: 0.75 })
+    mat(0xc4784a, { roughness: 0.75 }),
   );
   pot.position.y = 0.11 * scale;
   pot.castShadow = true;
   g.add(pot);
   const crown = new THREE.Mesh(
     new THREE.SphereGeometry(0.32 * scale, 16, 12),
-    mat(0x3d7a45, { roughness: 0.8 })
+    mat(0x3d7a45, { roughness: 0.8 }),
   );
   crown.position.y = 0.48 * scale;
   crown.scale.set(1, 1.05, 1);
@@ -121,7 +118,12 @@ function chair(x: number, z: number, rotY = 0): THREE.Group {
   const g = new THREE.Group();
   g.add(box(0.38, 0.05, 0.38, 0x1f2937, 0, 0.42, 0));
   g.add(box(0.38, 0.42, 0.05, 0x111827, 0, 0.65, -0.16));
-  for (const [lx, lz] of [[-0.13, -0.13], [0.13, -0.13], [-0.13, 0.13], [0.13, 0.13]] as [number, number][]) {
+  for (const [lx, lz] of [
+    [-0.13, -0.13],
+    [0.13, -0.13],
+    [-0.13, 0.13],
+    [0.13, 0.13],
+  ] as [number, number][]) {
     g.add(box(0.035, 0.4, 0.035, 0x374151, lx, 0.2, lz));
   }
   g.position.set(x, 0, z);
@@ -132,25 +134,37 @@ function chair(x: number, z: number, rotY = 0): THREE.Group {
 function deskWithMonitor(x: number, z: number, rotY = 0): THREE.Group {
   const g = new THREE.Group();
   g.add(box(1.25, 0.05, 0.62, 0xf8fafc, 0, 0.72, 0, { roughness: 0.55 }));
-  for (const [lx, lz] of [[-0.52, -0.24], [0.52, -0.24], [-0.52, 0.24], [0.52, 0.24]] as [number, number][]) {
+  for (const [lx, lz] of [
+    [-0.52, -0.24],
+    [0.52, -0.24],
+    [-0.52, 0.24],
+    [0.52, 0.24],
+  ] as [number, number][]) {
     g.add(box(0.05, 0.72, 0.05, 0xe2e8f0, lx, 0.36, lz));
   }
   g.add(box(0.52, 0.36, 0.04, 0x1e293b, 0, 1.05, -0.22));
-  g.add(box(0.44, 0.28, 0.02, 0x0f172a, 0, 1.05, -0.19, {
-    emissive: 0x111827, emissiveIntensity: 0.35,
-  }));
+  g.add(
+    box(0.44, 0.28, 0.02, 0x0f172a, 0, 1.05, -0.19, {
+      emissive: 0x111827,
+      emissiveIntensity: 0.35,
+    }),
+  );
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
   return g;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function serverRack(x: number, z: number): THREE.Group {
   const g = new THREE.Group();
   g.add(box(0.55, 1.55, 0.45, 0x1e293b, 0, 0.78, 0));
   for (let i = 0; i < 6; i++) {
-    g.add(box(0.48, 0.06, 0.02, 0x22c55e, 0, 0.35 + i * 0.2, 0.23, {
-      emissive: 0x16a34a, emissiveIntensity: 0.55,
-    }));
+    g.add(
+      box(0.48, 0.06, 0.02, 0x22c55e, 0, 0.35 + i * 0.2, 0.23, {
+        emissive: 0x16a34a,
+        emissiveIntensity: 0.55,
+      }),
+    );
   }
   g.position.set(x, 0, z);
   return g;
@@ -158,7 +172,11 @@ function serverRack(x: number, z: number): THREE.Group {
 
 function glassPanel(w: number, h: number, d: number, x: number, y: number, z: number): THREE.Mesh {
   return box(w, h, d, 0xb8d4ea, x, y, z, {
-    transparent: true, opacity: 0.32, roughness: 0.12, metalness: 0.12, depthWrite: false,
+    transparent: true,
+    opacity: 0.32,
+    roughness: 0.12,
+    metalness: 0.12,
+    depthWrite: false,
   });
 }
 
@@ -174,10 +192,7 @@ function sofa(x: number, z: number, rotY = 0): THREE.Group {
 }
 
 function pouf(x: number, z: number, color = 0xef4444): THREE.Mesh {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(0.45, 0.35, 0.45),
-    mat(color, { roughness: 0.85 })
-  );
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 0.45), mat(color, { roughness: 0.85 }));
   m.position.set(x, 0.18, z);
   m.castShadow = true;
   return m;
@@ -185,10 +200,7 @@ function pouf(x: number, z: number, color = 0xef4444): THREE.Mesh {
 
 function roundTable(x: number, z: number, r = 0.7): THREE.Group {
   const g = new THREE.Group();
-  const top = new THREE.Mesh(
-    new THREE.CylinderGeometry(r, r, 0.05, 24),
-    mat(0xf8fafc, { roughness: 0.5 })
-  );
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.05, 24), mat(0xf8fafc, { roughness: 0.5 }));
   top.position.y = 0.72;
   top.castShadow = true;
   g.add(top);
@@ -197,6 +209,7 @@ function roundTable(x: number, z: number, r = 0.7): THREE.Group {
   return g;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function whiteboard(x: number, z: number, rotY = 0): THREE.Group {
   const g = new THREE.Group();
   g.add(box(1.1, 1.4, 0.08, 0xf1f5f9, 0, 1.0, 0));
@@ -206,6 +219,7 @@ function whiteboard(x: number, z: number, rotY = 0): THREE.Group {
   return g;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function fridge(x: number, z: number): THREE.Group {
   const g = new THREE.Group();
   g.add(box(0.7, 1.5, 0.65, 0xf8fafc, 0, 0.75, 0, { roughness: 0.4, metalness: 0.15 }));
@@ -224,6 +238,7 @@ function filingCabinet(x: number, z: number, color = 0x6b7c4a): THREE.Group {
   return g;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function longConferenceTable(cx: number, cz: number): THREE.Group {
   const g = new THREE.Group();
   g.add(box(2.4, 0.06, 0.9, 0xf8fafc, 0, 0.72, 0));
@@ -233,20 +248,27 @@ function longConferenceTable(cx: number, cz: number): THREE.Group {
   g.add(box(0.08, 0.7, 0.08, 0xe2e8f0, 1.0, 0.35, 0.3));
   for (const ox of [-0.7, 0, 0.7]) {
     g.add(box(0.4, 0.3, 0.03, 0x1e293b, ox, 1.0, -0.3));
-    g.add(box(0.34, 0.24, 0.02, 0x0f172a, ox, 1.0, -0.28, {
-      emissive: 0x111827, emissiveIntensity: 0.3,
-    }));
+    g.add(
+      box(0.34, 0.24, 0.02, 0x0f172a, ox, 1.0, -0.28, {
+        emissive: 0x111827,
+        emissiveIntensity: 0.3,
+      }),
+    );
   }
   // large screen on stand
   g.add(box(0.12, 1.1, 0.12, 0x64748b, 1.35, 0.55, 0.55));
   g.add(box(0.9, 0.55, 0.05, 0x1e293b, 1.35, 1.35, 0.55));
-  g.add(box(0.8, 0.45, 0.02, 0x0f172a, 1.35, 1.35, 0.58, {
-    emissive: 0x1e293b, emissiveIntensity: 0.4,
-  }));
+  g.add(
+    box(0.8, 0.45, 0.02, 0x0f172a, 1.35, 1.35, 0.58, {
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.4,
+    }),
+  );
   g.position.set(cx, 0, cz);
   return g;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function woodCabinet(x: number, z: number): THREE.Group {
   const g = new THREE.Group();
   g.add(box(0.9, 1.0, 0.4, 0xa67c52, 0, 0.5, 0, { roughness: 0.7 }));
@@ -264,7 +286,7 @@ function buildModuleDecor(
     serverLights: THREE.Mesh[];
     researchScreens: THREE.Mesh[];
     animators: Array<(t: number) => void>;
-  }
+  },
 ) {
   const c = moduleCenter(mod);
   const half = MODULE_SIZE * 0.35;
@@ -292,7 +314,7 @@ function buildModuleDecor(
       const panel = box(2.2, 1.3, 0.08, 0x1e293b, 0, 1.4, 0);
       const screen = new THREE.Mesh(
         new THREE.PlaneGeometry(2.0, 1.15),
-        new THREE.MeshBasicMaterial({ map: dash.tex, toneMapped: false })
+        new THREE.MeshBasicMaterial({ map: dash.tex, toneMapped: false }),
       );
       screen.position.set(0, 1.4, 0.05);
       const grp = new THREE.Group();
@@ -346,15 +368,15 @@ export interface OfficeHandles {
   tick: (dt: number, now: number) => void;
 }
 
-
 /** Neutral wall plaque with a short text label (no third-party marks). */
 function addWallPlaque(
   scene: THREE.Scene,
   label: string,
-  opts: { x: number; y: number; z: number; w: number; h: number }
+  opts: { x: number; y: number; z: number; w: number; h: number },
 ) {
   const plate = box(opts.w + 0.08, opts.h + 0.08, 0.04, 0xd8dde4, opts.x, opts.y, opts.z - 0.01, {
-    roughness: 0.55, metalness: 0.08,
+    roughness: 0.55,
+    metalness: 0.08,
   });
   scene.add(plate);
   const c = document.createElement("canvas");
@@ -381,7 +403,7 @@ function addWallPlaque(
   tex.anisotropy = 8;
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(opts.w, opts.h),
-    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, depthWrite: false })
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, depthWrite: false }),
   );
   mesh.position.set(opts.x, opts.y, opts.z + 0.012);
   scene.add(mesh);
@@ -409,11 +431,12 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   placeCamera();
 
   const lowDetail =
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(max-width: 900px)").matches;
+    typeof window.matchMedia === "function" && window.matchMedia("(max-width: 900px)").matches;
 
   const renderer = new THREE.WebGLRenderer({
-    canvas, antialias: !lowDetail, powerPreference: "high-performance",
+    canvas,
+    antialias: !lowDetail,
+    powerPreference: "high-performance",
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = !lowDetail;
@@ -449,7 +472,8 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
 
   // Wood parquet
   const floor = box(plateW - 0.2, 0.08, plateD - 0.2, 0xffffff, cx0, 0.02, cz0, {
-    roughness: 0.78, metalness: 0.02,
+    roughness: 0.78,
+    metalness: 0.02,
   });
   floor.receiveShadow = true;
   const floorMat = floor.material as THREE.MeshStandardMaterial;
@@ -487,11 +511,19 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     const zLogo = bounds.minZ + 0.155;
     // Between window 0 and 1, above Atelier/HQ
     addWallPlaque(scene, "TEAM", {
-      x: -5.05, y: 1.55, z: zLogo, w: 0.78, h: 1.05,
+      x: -5.05,
+      y: 1.55,
+      z: zLogo,
+      w: 0.78,
+      h: 1.05,
     });
     // Between window 2 and 3, above the workshop / kitchen side
     addWallPlaque(scene, "BÜRO", {
-      x: 5.15, y: 1.7, z: zLogo, w: 1.85, h: 0.36,
+      x: 5.15,
+      y: 1.7,
+      z: zLogo,
+      w: 1.85,
+      h: 0.36,
     });
   }
 
@@ -499,11 +531,10 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   for (const mod of MODULES) {
     const c = moduleCenter(mod);
     if (mod.kind !== "kitchen") {
-      const carpet = box(
-        MODULE_SIZE * 0.94, 0.025, MODULE_SIZE * 0.94,
-        mod.carpet, c.x, 0.06, c.z,
-        { roughness: 0.96, metalness: 0 }
-      );
+      const carpet = box(MODULE_SIZE * 0.94, 0.025, MODULE_SIZE * 0.94, mod.carpet, c.x, 0.06, c.z, {
+        roughness: 0.96,
+        metalness: 0,
+      });
       carpet.receiveShadow = true;
       scene.add(carpet);
     }
@@ -527,9 +558,16 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   const workplaceAnimators: Array<(t: number) => void> = [];
 
   for (const mod of MODULES) {
-    buildModuleDecor(scene, mod, { canvas: dashCanvas, tex: dashTex }, {
-      serverLights, researchScreens, animators: workplaceAnimators,
-    });
+    buildModuleDecor(
+      scene,
+      mod,
+      { canvas: dashCanvas, tex: dashTex },
+      {
+        serverLights,
+        researchScreens,
+        animators: workplaceAnimators,
+      },
+    );
   }
 
   // Perimeter plants
@@ -556,15 +594,17 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
 
   const fitBox = new THREE.Box3(
     new THREE.Vector3(bounds.minX, -0.2, bounds.minZ),
-    new THREE.Vector3(bounds.maxX, 2.5, bounds.maxZ)
+    new THREE.Vector3(bounds.maxX, 2.5, bounds.maxZ),
   );
   const _fitCorners: THREE.Vector3[] = [];
   for (let i = 0; i < 8; i++) {
-    _fitCorners.push(new THREE.Vector3(
-      i & 1 ? fitBox.max.x : fitBox.min.x,
-      i & 2 ? fitBox.max.y : fitBox.min.y,
-      i & 4 ? fitBox.max.z : fitBox.min.z
-    ));
+    _fitCorners.push(
+      new THREE.Vector3(
+        i & 1 ? fitBox.max.x : fitBox.min.x,
+        i & 2 ? fitBox.max.y : fitBox.min.y,
+        i & 4 ? fitBox.max.z : fitBox.min.z,
+      ),
+    );
   }
   const _fitTmp = new THREE.Vector3();
 
@@ -572,13 +612,15 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     const parent = canvas.parentElement || document.body;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const desktopFill =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(min-width: 1200px)").matches;
+      typeof window.matchMedia === "function" && window.matchMedia("(min-width: 1200px)").matches;
 
     placeCamera();
     camera.updateMatrixWorld(true);
     const inv = camera.matrixWorldInverse;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    let minX = Infinity,
+      maxX = -Infinity,
+      minY = Infinity,
+      maxY = -Infinity;
     for (const c of _fitCorners) {
       _fitTmp.copy(c).applyMatrix4(inv);
       if (_fitTmp.x < minX) minX = _fitTmp.x;
@@ -608,7 +650,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     const w = Math.max(1, parent.clientWidth);
     const h = Math.max(1, parent.clientHeight);
     const aspect = w / h;
-    let cx = (minX + maxX) * 0.5;
+    const cx = (minX + maxX) * 0.5;
     let cy = (minY + maxY) * 0.5;
 
     let halfW: number;
@@ -617,8 +659,8 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
       // contain — full office visible (unchanged)
       const fill = 0.97;
       const margin = 1 / fill;
-      halfW = (contentW * 0.5) * margin;
-      halfH = (contentH * 0.5) * margin;
+      halfW = contentW * 0.5 * margin;
+      halfH = contentH * 0.5 * margin;
       if (halfW / halfH > aspect) halfH = halfW / aspect;
       else halfW = halfH * aspect;
       const bottomPad = halfH * 2 * 0.05;
@@ -627,7 +669,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     } else {
       // cover — fill tall mobile card (slight side crop OK; room may look mildly portrait)
       // multiply (<1) zooms IN so content covers the viewport
-      const coverZoom = 0.90;
+      const coverZoom = 0.9;
       halfW = Math.min(contentW * 0.5, contentH * 0.5 * aspect) * coverZoom;
       halfH = halfW / aspect;
       // tiny bottom bias so Simulieren doesn't cover lounge bots
@@ -643,12 +685,20 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     renderer.setSize(w, h, false);
   }
 
-  function render() { renderer.render(scene, camera); }
-  function dispose() { renderer.dispose(); }
+  function render() {
+    renderer.render(scene, camera);
+  }
+  function dispose() {
+    renderer.dispose();
+  }
 
   resize();
   return {
-    scene, camera, renderer, researchScreens, serverLights,
+    scene,
+    camera,
+    renderer,
+    researchScreens,
+    serverLights,
     amenities,
     setUsageTexture,
     setDashboard,
@@ -657,17 +707,22 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
       const t = now / 1000;
       for (const a of workplaceAnimators) a(t);
     },
-    resize, render, dispose,
+    resize,
+    render,
+    dispose,
   };
 }
 
 function paintDash(canvas: HTMLCanvasElement, pct: number | null, clock: string) {
   const ctx = canvas.getContext("2d")!;
-  const W = canvas.width, H = canvas.height;
+  const W = canvas.width,
+    H = canvas.height;
   ctx.fillStyle = "#0f172a";
   ctx.fillRect(0, 0, W, H);
   // gauge
-  const cx = 280, cy = 300, r = 140;
+  const cx = 280,
+    cy = 300,
+    r = 140;
   ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 28;
   ctx.beginPath();
@@ -677,7 +732,7 @@ function paintDash(canvas: HTMLCanvasElement, pct: number | null, clock: string)
   const col = p > 40 ? "#22c55e" : p > 15 ? "#eab308" : "#ef4444";
   ctx.strokeStyle = col;
   ctx.beginPath();
-  ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + (Math.PI * 1.5) * (p / 100));
+  ctx.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * (p / 100));
   ctx.stroke();
   ctx.fillStyle = "#f8fafc";
   ctx.font = "800 72px Segoe UI, sans-serif";
@@ -712,8 +767,7 @@ function paintDash(canvas: HTMLCanvasElement, pct: number | null, clock: string)
 export function updateResearchScreens(_screens: THREE.Mesh[], _t: number) {}
 export function blinkServers(lights: THREE.Mesh[], t: number) {
   const reduce =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   lights.forEach((led, i) => {
     const m = led.material as THREE.MeshStandardMaterial;
     if (!m.emissive) return;

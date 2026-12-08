@@ -7,13 +7,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const base = process.env.OFFICE_URL || "http://127.0.0.1:8787";
 const password = process.env.SITE_PASSWORD;
-if (!password) { console.error("SITE_PASSWORD fehlt"); process.exit(1); }
+if (!password) {
+  console.error("SITE_PASSWORD fehlt");
+  process.exit(1);
+}
 const shots = path.resolve(__dirname, "../shots");
 await mkdir(shots, { recursive: true });
 
 async function ensureApp(page, url) {
   await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
-  const needLogin = await page.locator("#login:not(.hidden), #password").count();
   const appVisible = await page.locator("#app:not(.hidden)").count();
   if (!appVisible) {
     if (await page.locator("#password").count()) {

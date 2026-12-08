@@ -6,14 +6,22 @@ import { MODULE_SIZE } from "../team";
 
 function mat(color: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
   return new THREE.MeshStandardMaterial({
-    color, roughness: 0.88, metalness: 0.02, ...opts,
+    color,
+    roughness: 0.88,
+    metalness: 0.02,
+    ...opts,
   });
 }
 
 function box(
-  w: number, h: number, d: number, color: number,
-  x: number, y: number, z: number,
-  opts: Partial<THREE.MeshStandardMaterialParameters> = {}
+  w: number,
+  h: number,
+  d: number,
+  color: number,
+  x: number,
+  y: number,
+  z: number,
+  opts: Partial<THREE.MeshStandardMaterialParameters> = {},
 ) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color, opts));
   m.position.set(x, y, z);
@@ -64,7 +72,7 @@ export function buildKitchen(cx: number, cz: number): KitchenBuild {
   // Tiled floor (slightly above wood plate)
   const floor = new THREE.Mesh(
     new THREE.BoxGeometry(MODULE_SIZE * 0.94, 0.03, MODULE_SIZE * 0.94),
-    mat(0xc8c0b6, { roughness: 0.9, metalness: 0.02, map: tileTexture() })
+    mat(0xc8c0b6, { roughness: 0.9, metalness: 0.02, map: tileTexture() }),
   );
   floor.position.set(0, 0.06, 0);
   floor.receiveShadow = true;
@@ -91,23 +99,34 @@ export function buildKitchen(cx: number, cz: number): KitchenBuild {
   root.add(box(0.01, 0.55, 0.4, 0xd6d3d1, 0.86, 0.4, 0.05));
 
   // Sink basin + faucet (left of back run)
-  root.add(box(0.42, 0.06, 0.32, 0xcbd5e1, -0.75, counterY + 0.04, -1.0, { metalness: 0.35, roughness: 0.4 }));
-  root.add(box(0.34, 0.04, 0.24, 0x94a3b8, -0.75, counterY + 0.02, -1.0, { metalness: 0.5, roughness: 0.35 }));
-  root.add(box(0.04, 0.22, 0.04, 0x94a3b8, -0.75, counterY + 0.18, -1.14, { metalness: 0.55, roughness: 0.3 }));
-  root.add(box(0.04, 0.04, 0.14, 0x94a3b8, -0.75, counterY + 0.28, -1.08, { metalness: 0.55, roughness: 0.3 }));
+  root.add(
+    box(0.42, 0.06, 0.32, 0xcbd5e1, -0.75, counterY + 0.04, -1.0, { metalness: 0.35, roughness: 0.4 }),
+  );
+  root.add(
+    box(0.34, 0.04, 0.24, 0x94a3b8, -0.75, counterY + 0.02, -1.0, { metalness: 0.5, roughness: 0.35 }),
+  );
+  root.add(
+    box(0.04, 0.22, 0.04, 0x94a3b8, -0.75, counterY + 0.18, -1.14, { metalness: 0.55, roughness: 0.3 }),
+  );
+  root.add(
+    box(0.04, 0.04, 0.14, 0x94a3b8, -0.75, counterY + 0.28, -1.08, { metalness: 0.55, roughness: 0.3 }),
+  );
 
   // Coffee machine
   root.add(box(0.28, 0.32, 0.22, 0x1e293b, 0.15, counterY + 0.18, -1.0));
   root.add(box(0.22, 0.06, 0.16, 0x334155, 0.15, counterY + 0.36, -1.0));
-  root.add(box(0.1, 0.08, 0.08, 0x0f172a, 0.15, counterY + 0.06, -0.92, {
-    emissive: 0x1e293b, emissiveIntensity: 0.2,
-  }));
+  root.add(
+    box(0.1, 0.08, 0.08, 0x0f172a, 0.15, counterY + 0.06, -0.92, {
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.2,
+    }),
+  );
   // Steam puffs (animated)
   const steams: THREE.Mesh[] = [];
   for (let i = 0; i < 3; i++) {
     const puff = new THREE.Mesh(
       new THREE.SphereGeometry(0.035 + i * 0.01, 8, 6),
-      mat(0xf8fafc, { transparent: true, opacity: 0.45, depthWrite: false })
+      mat(0xf8fafc, { transparent: true, opacity: 0.45, depthWrite: false }),
     );
     puff.position.set(0.15, counterY + 0.42 + i * 0.08, -1.0);
     root.add(puff);
@@ -126,11 +145,12 @@ export function buildKitchen(cx: number, cz: number): KitchenBuild {
   });
 
   // Cups
-  for (const [ox, oz, col] of [[0.45, -0.95, 0xf8fafc], [0.55, -1.05, 0xfef3c7], [0.42, -1.08, 0xdbeafe]] as [number, number, number][]) {
-    const cup = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.04, 0.07, 10),
-      mat(col)
-    );
+  for (const [ox, oz, col] of [
+    [0.45, -0.95, 0xf8fafc],
+    [0.55, -1.05, 0xfef3c7],
+    [0.42, -1.08, 0xdbeafe],
+  ] as [number, number, number][]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.07, 10), mat(col));
     cup.position.set(ox, counterY + 0.06, oz);
     cup.castShadow = true;
     root.add(cup);
@@ -139,7 +159,7 @@ export function buildKitchen(cx: number, cz: number): KitchenBuild {
   // Fruit bowl
   const bowl = new THREE.Mesh(
     new THREE.CylinderGeometry(0.12, 0.1, 0.05, 12),
-    mat(0xb45309, { roughness: 0.6 })
+    mat(0xb45309, { roughness: 0.6 }),
   );
   bowl.position.set(0.95, counterY + 0.05, -0.55);
   root.add(bowl);
@@ -175,19 +195,20 @@ export function buildKitchen(cx: number, cz: number): KitchenBuild {
   // Bistro table + stools (front / toward lounge side = +z)
   const table = new THREE.Mesh(
     new THREE.CylinderGeometry(0.42, 0.42, 0.05, 20),
-    mat(0xf8fafc, { roughness: 0.45 })
+    mat(0xf8fafc, { roughness: 0.45 }),
   );
   table.position.set(-0.55, 0.78, 0.85);
   table.castShadow = true;
   root.add(table);
   root.add(box(0.1, 0.75, 0.1, 0xe2e8f0, -0.55, 0.38, 0.85));
 
-  for (const [sx, sz, rot] of [[-0.95, 0.7, 0.4], [-0.25, 1.15, -0.6], [-0.95, 1.15, 0.9]] as [number, number, number][]) {
+  for (const [sx, sz, rot] of [
+    [-0.95, 0.7, 0.4],
+    [-0.25, 1.15, -0.6],
+    [-0.95, 1.15, 0.9],
+  ] as [number, number, number][]) {
     const stool = new THREE.Group();
-    const seat = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.16, 0.16, 0.05, 12),
-      mat(0x78716c)
-    );
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 12), mat(0x78716c));
     seat.position.y = 0.52;
     seat.castShadow = true;
     stool.add(seat);
@@ -201,29 +222,23 @@ export function buildKitchen(cx: number, cz: number): KitchenBuild {
   root.add(box(0.03, 0.45, 0.03, 0x64748b, -0.55, 2.0, 0.85));
   const shade = new THREE.Mesh(
     new THREE.CylinderGeometry(0.08, 0.22, 0.18, 12),
-    mat(0xfef3c7, { emissive: 0xfde68a, emissiveIntensity: 0.35 })
+    mat(0xfef3c7, { emissive: 0xfde68a, emissiveIntensity: 0.35 }),
   );
   shade.position.set(-0.55, 1.72, 0.85);
   root.add(shade);
   const bulb = new THREE.Mesh(
     new THREE.SphereGeometry(0.05, 8, 8),
-    mat(0xfff7ed, { emissive: 0xfbbf24, emissiveIntensity: 0.6 })
+    mat(0xfff7ed, { emissive: 0xfbbf24, emissiveIntensity: 0.6 }),
   );
   bulb.position.set(-0.55, 1.62, 0.85);
   root.add(bulb);
 
   // Plant near table
-  const pot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.12, 0.14, 0.16, 10),
-    mat(0xc4784a)
-  );
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.16, 10), mat(0xc4784a));
   pot.position.set(0.35, 0.08, 1.15);
   pot.castShadow = true;
   root.add(pot);
-  const crown = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22, 12, 10),
-    mat(0x3d7a45)
-  );
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat(0x3d7a45));
   crown.position.set(0.35, 0.32, 1.15);
   crown.castShadow = true;
   root.add(crown);

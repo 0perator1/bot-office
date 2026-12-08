@@ -8,7 +8,11 @@ describe("parseStatusUpdate", () => {
   });
 
   it("maps display-name aliases to the canonical agent id", () => {
-    const result = parseStatusUpdate({ agent: "Art Director", state: "waiting", text: "Wartet auf Freigabe" });
+    const result = parseStatusUpdate({
+      agent: "Art Director",
+      state: "waiting",
+      text: "Wartet auf Freigabe",
+    });
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.agent).toBe("Bilder");
   });
@@ -42,7 +46,11 @@ describe("parseStatusUpdate", () => {
   });
 
   it("truncates status text to the maximum length", () => {
-    const result = parseStatusUpdate({ agent: "Postfach", state: "working", text: "x".repeat(STATUS_TEXT_MAX + 40) });
+    const result = parseStatusUpdate({
+      agent: "Postfach",
+      state: "working",
+      text: "x".repeat(STATUS_TEXT_MAX + 40),
+    });
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.text).toHaveLength(STATUS_TEXT_MAX);

@@ -64,14 +64,14 @@ async function getStub(env: Env): Promise<DurableObjectStub> {
 }
 
 export default {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
 
     // Cron heartbeat path is not used here; scheduled() handles it.
 
     if (path === "/api/login" && request.method === "POST") {
-      let body: { password?: string } = {};
+      let body: { password?: string };
       try {
         body = (await request.json()) as { password?: string };
       } catch {
@@ -82,23 +82,15 @@ export default {
       }
       const token = await cookieToken(env.SITE_PASSWORD);
       const secure = url.protocol === "https:" ? "; Secure" : "";
-      return json(
-        { ok: true },
-        200,
-        {
-          "Set-Cookie": `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE}${secure}`,
-        }
-      );
+      return json({ ok: true }, 200, {
+        "Set-Cookie": `${COOKIE_NAME}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${COOKIE_MAX_AGE}${secure}`,
+      });
     }
 
     if (path === "/api/logout" && request.method === "POST") {
-      return json(
-        { ok: true },
-        200,
-        {
-          "Set-Cookie": `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
-        }
-      );
+      return json({ ok: true }, 200, {
+        "Set-Cookie": `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+      });
     }
 
     if (path === "/api/session" && request.method === "GET") {
@@ -122,7 +114,13 @@ export default {
           state: parsed.state,
           text: parsed.text,
         });
-        return stub.fetch(new Request("https://do/status", { method: "POST", body: bodyText, headers: { "content-type": "application/json" } }));
+        return stub.fetch(
+          new Request("https://do/status", {
+            method: "POST",
+            body: bodyText,
+            headers: { "content-type": "application/json" },
+          }),
+        );
       } catch {
         return json({ error: "ungültiger Body" }, 400);
       }
@@ -134,7 +132,13 @@ export default {
         const stub = await getStub(env);
         const bodyText = await request.text();
         JSON.parse(bodyText);
-        return stub.fetch(new Request("https://do/usage", { method: "POST", body: bodyText, headers: { "content-type": "application/json" } }));
+        return stub.fetch(
+          new Request("https://do/usage", {
+            method: "POST",
+            body: bodyText,
+            headers: { "content-type": "application/json" },
+          }),
+        );
       } catch {
         return json({ error: "ungültiger Body" }, 400);
       }

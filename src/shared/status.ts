@@ -1,13 +1,6 @@
 import { normalizeAgentName } from "./roster";
 
-export const AGENT_STATES = [
-  "working",
-  "waiting",
-  "error",
-  "done",
-  "idle",
-  "pause",
-] as const;
+export const AGENT_STATES = ["working", "waiting", "error", "done", "idle", "pause"] as const;
 
 export type AgentState = (typeof AGENT_STATES)[number];
 
@@ -15,8 +8,7 @@ export type AgentState = (typeof AGENT_STATES)[number];
 export const STATUS_TEXT_MAX = 120;
 
 export type ParseStatusResult =
-  | { ok: true; agent: string; state: AgentState; text: string }
-  | { ok: false; error: string };
+  { ok: true; agent: string; state: AgentState; text: string } | { ok: false; error: string };
 
 export function isAgentState(value: string): value is AgentState {
   return (AGENT_STATES as readonly string[]).includes(value);

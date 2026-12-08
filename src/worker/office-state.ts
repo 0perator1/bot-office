@@ -79,10 +79,8 @@ export class OfficeState implements DurableObject {
         [k: string]: unknown;
       };
       const usage: UsageInfo = {
-        remainingPercent:
-          typeof body.remainingPercent === "number" ? body.remainingPercent : null,
-        remainingLabel:
-          typeof body.remainingLabel === "string" ? body.remainingLabel : null,
+        remainingPercent: typeof body.remainingPercent === "number" ? body.remainingPercent : null,
+        remainingLabel: typeof body.remainingLabel === "string" ? body.remainingLabel : null,
         resetsAt: typeof body.resetsAt === "string" ? body.resetsAt : null,
         updatedAt: Date.now(),
         raw: body,
@@ -148,20 +146,16 @@ export class OfficeState implements DurableObject {
         a.text = "";
       }
     }
-    const usage =
-      (await this.state.storage.get<UsageInfo>("usage")) ?? {
-        remainingPercent: null,
-        remainingLabel: null,
-        resetsAt: null,
-        updatedAt: null,
-      };
-    const lastAnyUpdateAt =
-      (await this.state.storage.get<number>("meta:lastAnyUpdateAt")) ?? null;
-    const lastHeartbeatAt =
-      (await this.state.storage.get<number>("meta:lastHeartbeatAt")) ?? null;
+    const usage = (await this.state.storage.get<UsageInfo>("usage")) ?? {
+      remainingPercent: null,
+      remainingLabel: null,
+      resetsAt: null,
+      updatedAt: null,
+    };
+    const lastAnyUpdateAt = (await this.state.storage.get<number>("meta:lastAnyUpdateAt")) ?? null;
+    const lastHeartbeatAt = (await this.state.storage.get<number>("meta:lastHeartbeatAt")) ?? null;
 
-    const quietWarning =
-      lastAnyUpdateAt !== null && now - lastAnyUpdateAt >= QUIET_WARN_MS;
+    const quietWarning = lastAnyUpdateAt !== null && now - lastAnyUpdateAt >= QUIET_WARN_MS;
 
     return {
       agents,
