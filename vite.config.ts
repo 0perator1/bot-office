@@ -17,6 +17,14 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       sourcemap: !demo,
       assetsInlineLimit: 0,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("node_modules/three/build/three.core")) return "three-core";
+            if (id.includes("node_modules/three/")) return "three";
+          },
+        },
+      },
     },
     server: {
       port: 5173,

@@ -17,7 +17,8 @@
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "smoke:demo": "node scripts/smoke-demo.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
