@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { DAYLIGHT_PRESETS, type DaylightMode } from "./daylight";
 import { MODULES, MODULE_SIZE, moduleCenter, officeBounds, TEAM, type OfficeModule } from "../team";
 import { createAmenities, type AmenitiesHandles, type DashboardData } from "./amenities";
 import { buildWorkplace } from "./workplaces";
@@ -154,7 +155,6 @@ function deskWithMonitor(x: number, z: number, rotY = 0): THREE.Group {
   return g;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function serverRack(x: number, z: number): THREE.Group {
   const g = new THREE.Group();
   g.add(box(0.55, 1.55, 0.45, 0x1e293b, 0, 0.78, 0));
@@ -209,22 +209,12 @@ function roundTable(x: number, z: number, r = 0.7): THREE.Group {
   return g;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function whiteboard(x: number, z: number, rotY = 0): THREE.Group {
   const g = new THREE.Group();
   g.add(box(1.1, 1.4, 0.08, 0xf1f5f9, 0, 1.0, 0));
   g.add(box(1.15, 0.08, 0.1, 0x94a3b8, 0, 0.28, 0));
   g.position.set(x, 0, z);
   g.rotation.y = rotY;
-  return g;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
-function fridge(x: number, z: number): THREE.Group {
-  const g = new THREE.Group();
-  g.add(box(0.7, 1.5, 0.65, 0xf8fafc, 0, 0.75, 0, { roughness: 0.4, metalness: 0.15 }));
-  g.add(box(0.04, 0.35, 0.04, 0x94a3b8, 0.32, 0.85, 0.2));
-  g.position.set(x, 0, z);
   return g;
 }
 
@@ -238,37 +228,6 @@ function filingCabinet(x: number, z: number, color = 0x6b7c4a): THREE.Group {
   return g;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
-function longConferenceTable(cx: number, cz: number): THREE.Group {
-  const g = new THREE.Group();
-  g.add(box(2.4, 0.06, 0.9, 0xf8fafc, 0, 0.72, 0));
-  g.add(box(0.08, 0.7, 0.08, 0xe2e8f0, -1.0, 0.35, -0.3));
-  g.add(box(0.08, 0.7, 0.08, 0xe2e8f0, 1.0, 0.35, -0.3));
-  g.add(box(0.08, 0.7, 0.08, 0xe2e8f0, -1.0, 0.35, 0.3));
-  g.add(box(0.08, 0.7, 0.08, 0xe2e8f0, 1.0, 0.35, 0.3));
-  for (const ox of [-0.7, 0, 0.7]) {
-    g.add(box(0.4, 0.3, 0.03, 0x1e293b, ox, 1.0, -0.3));
-    g.add(
-      box(0.34, 0.24, 0.02, 0x0f172a, ox, 1.0, -0.28, {
-        emissive: 0x111827,
-        emissiveIntensity: 0.3,
-      }),
-    );
-  }
-  // large screen on stand
-  g.add(box(0.12, 1.1, 0.12, 0x64748b, 1.35, 0.55, 0.55));
-  g.add(box(0.9, 0.55, 0.05, 0x1e293b, 1.35, 1.35, 0.55));
-  g.add(
-    box(0.8, 0.45, 0.02, 0x0f172a, 1.35, 1.35, 0.58, {
-      emissive: 0x1e293b,
-      emissiveIntensity: 0.4,
-    }),
-  );
-  g.position.set(cx, 0, cz);
-  return g;
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- kept for future layouts
 function woodCabinet(x: number, z: number): THREE.Group {
   const g = new THREE.Group();
   g.add(box(0.9, 1.0, 0.4, 0xa67c52, 0, 0.5, 0, { roughness: 0.7 }));
@@ -323,6 +282,12 @@ function buildModuleDecor(
       grp.position.set(c.x + 0.3, 0, c.z - half - 0.05);
       scene.add(grp);
     }
+    const rack = serverRack(c.x - 1.35, c.z - 0.85);
+    scene.add(rack);
+    for (const led of rack.children) {
+      if ((led as THREE.Mesh).isMesh && (led as THREE.Mesh).position.z > 0.2)
+        sinks.serverLights.push(led as THREE.Mesh);
+    }
     scene.add(plant(c.x + 1.2, c.z + 1.0, 0.75));
   } else if (mod.kind === "meeting") {
     scene.add(roundTable(c.x, c.z, 0.75));
@@ -330,7 +295,9 @@ function buildModuleDecor(
       const a = (i / 4) * Math.PI * 2 + 0.4;
       scene.add(chair(c.x + Math.cos(a) * 1.05, c.z + Math.sin(a) * 1.05, a + Math.PI));
     }
-    scene.add(plant(c.x + 1.2, c.z - 1.15, 0.8));
+    scene.add(whiteboard(c.x - 1.0, c.z - 1.45, 0));
+    scene.add(woodCabinet(c.x + 1.15, c.z - 1.35));
+    scene.add(plant(c.x + 1.5, c.z + 1.2, 0.8));
   } else if (mod.kind === "kitchen") {
     const kit = buildKitchen(c.x, c.z);
     scene.add(kit.root);
@@ -361,6 +328,7 @@ export interface OfficeHandles {
   serverLights: THREE.Mesh[];
   amenities: AmenitiesHandles;
   setUsageTexture: (pct: number | null) => void;
+  setDaylight: (mode: DaylightMode) => void;
   setDashboard: (data: DashboardData) => void;
   resize: () => void;
   render: () => void;
@@ -462,6 +430,19 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   scene.add(fill);
   const ambient = new THREE.AmbientLight(0xffffff, 0.28);
   scene.add(ambient);
+
+  function setDaylight(mode: DaylightMode) {
+    const p = DAYLIGHT_PRESETS[mode];
+    (scene.background as THREE.Color).setHex(p.background);
+    hemi.color.setHex(p.hemiSky);
+    hemi.groundColor.setHex(p.hemiGround);
+    hemi.intensity = p.hemi;
+    sun.color.setHex(p.sunColor);
+    sun.intensity = p.sun;
+    fill.intensity = p.fill;
+    ambient.intensity = p.ambient;
+    renderer.toneMappingExposure = p.exposure;
+  }
 
   // Thick dark-brown floor plate edge
   const edge = box(plateW + 0.35, 0.28, plateD + 0.35, 0x4a3424, cx0, -0.08, cz0, {
@@ -701,6 +682,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     serverLights,
     amenities,
     setUsageTexture,
+    setDaylight,
     setDashboard,
     tick: (dt, now) => {
       amenities.tick(dt, now);
