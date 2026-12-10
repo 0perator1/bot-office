@@ -9,6 +9,7 @@ import {
   type VisualState,
   type BotRuntime,
 } from "./office/bots";
+import { DAYLIGHT_STORAGE_KEY, resolveDaylight, toggleDaylight, type DaylightMode } from "./office/daylight";
 import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
@@ -28,12 +29,24 @@ const feedWarn = document.getElementById("feed-warn")!;
 const usageMain = document.getElementById("usage-main")!;
 const usageMeta = document.getElementById("usage-meta")!;
 const btnSim = document.getElementById("btn-simulate") as HTMLButtonElement;
+const btnTheme = document.getElementById("btn-theme") as HTMLButtonElement;
 const simBadge = document.getElementById("sim-badge")!;
 const tooltip = document.getElementById("tooltip")!;
 const canvas = document.getElementById("office") as HTMLCanvasElement;
 const overlaysRoot = document.getElementById("overlays")!;
 
 let office: ReturnType<typeof createOffice> | null = null;
+
+function safeStorage(op: "get"): string | null;
+function safeStorage(op: "set", value: string): void;
+function safeStorage(op: "get" | "set", value?: string): string | null | void {
+  try {
+    if (op === "get") return localStorage.getItem(DAYLIGHT_STORAGE_KEY);
+    localStorage.setItem(DAYLIGHT_STORAGE_KEY, value ?? "");
+  } catch {
+    return null;
+  }
+}
 let bots: Map<BotId, BotRuntime> | null = null;
 let sim: ReturnType<typeof createSimulator> | null = null;
 const raycaster = new THREE.Raycaster();
@@ -505,6 +518,20 @@ function startOffice() {
     } else tooltip.classList.add("hidden");
   });
   canvas.addEventListener("pointerleave", () => tooltip.classList.add("hidden"));
+
+  let daylight: DaylightMode = resolveDaylight(safeStorage("get"), new Date().getHours());
+  const applyDaylight = () => {
+    office?.setDaylight(daylight);
+    btnTheme.textContent = daylight === "night" ? "Tag" : "Nacht";
+    btnTheme.setAttribute("aria-pressed", String(daylight === "night"));
+    document.body.dataset.daylight = daylight;
+  };
+  applyDaylight();
+  btnTheme.addEventListener("click", () => {
+    daylight = toggleDaylight(daylight);
+    safeStorage("set", daylight);
+    applyDaylight();
+  });
 
   btnSim.addEventListener("click", () => {
     if (!sim) return;

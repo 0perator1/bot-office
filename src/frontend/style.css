@@ -461,3 +461,8 @@ body.demo .btn-sim {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Day/night toggle stays visible in the static demo */
+body.demo .btn-theme {
+  display: inline-block;
+}
