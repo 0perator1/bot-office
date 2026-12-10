@@ -29,6 +29,8 @@ Bot Office is a live 3D dashboard for a team of ten specialized Grok Bot agents 
 - Backend: Cloudflare Worker + Durable Object (SQLite-backed `OfficeState`)
 - Deployed with Wrangler as a Worker plus static assets
 
+The office has a **day/night toggle** (button in the lower right of the scene); the choice is remembered in the browser.
+
 ## Quick start
 
 ```bash
@@ -104,7 +106,7 @@ npm run dev       # build the client and run wrangler dev on http://127.0.0.1:87
 npm run build     # Vite production build to dist/
 npm run build:demo   # static demo (simulated bots, no Worker/login) to dist-demo/, base /bot-office/ for GitHub Pages
 npm run preview:demo # serve that demo build locally at http://127.0.0.1:4173/bot-office/
-npm run smoke:demo   # headless Chromium check against the running preview (needs `npx playwright install chromium`)
+npm run smoke:demo   # headless Chromium check (desktop + mobile, day/night) against the running preview (needs `npx playwright install chromium`)
 npm run deploy    # build + wrangler deploy
 ```
 
