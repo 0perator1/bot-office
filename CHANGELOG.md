@@ -7,7 +7,7 @@ All notable changes to this project are documented in this file.
 - New: day/night toggle in the office view (also in the static demo). The choice is stored in the browser; without a saved choice the local time decides. Covered by unit tests.
 - Scene: the previously unused furniture is now part of the office — a server rack with blinking LEDs in the HQ, a whiteboard and a wooden cabinet in the meeting room. Two unused helpers that did not fit (fridge, long conference table) were removed, so the lint-disable comments are gone.
 - Smoke check: `npm run smoke:demo` now checks desktop and mobile (390×844) viewports, toggles night mode and can write screenshots (`node scripts/smoke-demo.mjs <url> <dir>`).
-- Dependencies: wrangler 4.173 and `@cloudflare/workers-types` 5 (the peer-dependency conflict from 1.3.0 is gone).
+- Dependencies: vitest 5, wrangler 4.173 and `@cloudflare/workers-types` 5 (the peer-dependency conflict from 1.3.0 is gone).
 
 ## 1.3.0 — 2026-12-08
 
