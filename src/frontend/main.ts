@@ -10,6 +10,8 @@ import {
   type BotRuntime,
 } from "./office/bots";
 import { DAYLIGHT_STORAGE_KEY, resolveDaylight, toggleDaylight, type DaylightMode } from "./office/daylight";
+import { createDemoOverrides } from "./office/demoControls";
+import { initDemoPanel, type DemoPanelApi } from "./office/demoPanel";
 import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
@@ -36,6 +38,8 @@ const canvas = document.getElementById("office") as HTMLCanvasElement;
 const overlaysRoot = document.getElementById("overlays")!;
 
 let office: ReturnType<typeof createOffice> | null = null;
+const demoOverrides = createDemoOverrides();
+let demoPanel: DemoPanelApi | null = null;
 
 function safeStorage(op: "get"): string | null;
 function safeStorage(op: "set", value: string): void;
@@ -487,6 +491,7 @@ function startOffice() {
     simBadge.classList.toggle("hidden", !active);
     btnSim.classList.toggle("active", active);
     btnSim.textContent = active ? "Stoppen" : "Simulieren";
+    demoPanel?.setAutoActive(active);
   });
 
   window.addEventListener("resize", () => office?.resize());
@@ -538,6 +543,15 @@ function startOffice() {
     if (sim.active) sim.stop();
     else sim.start();
   });
+  if (DEMO) {
+    demoPanel = initDemoPanel({
+      overrides: demoOverrides,
+      isAutoActive: () => !!sim?.active,
+      startAuto: () => sim?.start(),
+      stopAuto: () => sim?.stop(),
+      refresh: demoTick,
+    });
+  }
   if (DEMO || new URLSearchParams(location.search).get("simulate") === "1") sim.start();
 
   let last = performance.now();
@@ -570,7 +584,7 @@ function startOffice() {
 function demoTick() {
   const now = Date.now();
   applySnapshot({
-    agents: {},
+    agents: demoOverrides.toAgents(),
     usage: { remainingPercent: 72, remainingLabel: "Demo-Daten", resetsAt: null, updatedAt: now },
     feed: { quietWarning: false, feedOk: true },
     serverTime: now,

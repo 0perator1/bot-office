@@ -404,10 +404,12 @@ input:focus-visible {
     min-height: 0;
     aspect-ratio: unset;
   }
-  .usage-card {
+  .side-col {
     grid-column: 2;
     grid-row: 2;
     align-self: start;
+    min-height: 0;
+    overflow-y: auto;
   }
   .brand {
     font-size: 1.65rem;
@@ -465,4 +467,98 @@ body.demo .btn-sim {
 /* Day/night toggle stays visible in the static demo */
 body.demo .btn-theme {
   display: inline-block;
+}
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* Demo control panel (static demo only) */
+.demo-panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(20, 24, 32, 0.9);
+  border-radius: 14px;
+  padding: 0.6rem 0.8rem;
+}
+.demo-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.demo-form {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+.demo-form label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--muted, #9aa4b2);
+}
+.demo-form select,
+.demo-form input {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: rgba(10, 12, 16, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.5rem 0.6rem;
+  min-height: 2.5rem;
+}
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.demo-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(10, 12, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 0.5rem 0.8rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+}
+.demo-btn.primary {
+  background: #6e40c9;
+  border-color: transparent;
+  color: #fff;
+}
+.demo-msg {
+  margin: 0;
+  min-height: 1.1em;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+.demo-msg.error {
+  color: #f87171;
+}
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.demo-form select,
+.demo-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.demo-form label {
+  min-width: 0;
+}
+.demo-msg,
+.bot-bubble {
+  overflow-wrap: anywhere;
 }

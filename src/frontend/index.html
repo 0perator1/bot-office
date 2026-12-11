@@ -47,11 +47,37 @@
           <div id="tooltip" class="tooltip hidden"></div>
         </main>
 
-        <section class="usage-card" aria-label="Wochen-Nutzung">
-          <div class="usage-label">Wochen-Nutzung</div>
-          <div id="usage-main" class="usage-main">noch keine Daten</div>
-          <div id="usage-meta" class="usage-meta"></div>
-        </section>
+        <div class="side-col">
+          <section class="usage-card" aria-label="Wochen-Nutzung">
+            <div class="usage-label">Wochen-Nutzung</div>
+            <div id="usage-main" class="usage-main">noch keine Daten</div>
+            <div id="usage-meta" class="usage-meta"></div>
+          </section>
+          <details id="demo-panel" class="demo-panel" hidden>
+            <summary>Demo-Steuerung ausprobieren</summary>
+            <form id="demo-form" class="demo-form" autocomplete="off">
+              <label
+                >Bot
+                <select id="demo-agent" name="agent"></select
+              ></label>
+              <label
+                >Status
+                <select id="demo-state" name="state"></select
+              ></label>
+              <label
+                >Text <input id="demo-text" name="text" type="text" placeholder="z. B. Prüft Build"
+              /></label>
+              <div class="demo-actions">
+                <button type="submit" class="demo-btn primary">Setzen</button>
+                <button type="button" id="demo-auto" class="demo-btn" aria-pressed="false">
+                  Auto-Demo starten
+                </button>
+                <button type="button" id="demo-reset" class="demo-btn">Zurücksetzen</button>
+              </div>
+              <p id="demo-msg" class="demo-msg" role="status" aria-live="polite"></p>
+            </form>
+          </details>
+        </div>
       </div>
     </div>
 
