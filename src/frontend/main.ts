@@ -12,6 +12,7 @@ import {
 import { DAYLIGHT_STORAGE_KEY, resolveDaylight, toggleDaylight, type DaylightMode } from "./office/daylight";
 import { createDemoOverrides } from "./office/demoControls";
 import { initDemoPanel, type DemoPanelApi } from "./office/demoPanel";
+import { formatTooltip, pickBubbleIds as pickBubbleIdsFrom } from "./office/bubble";
 import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
@@ -130,15 +131,7 @@ function ensureOverlays() {
 }
 
 function pickBubbleIds(): Set<string> {
-  if (!bots) return new Set();
-  const rank = (s: VisualState) =>
-    s === "error" ? 0 : s === "waiting" ? 1 : s === "working" ? 2 : s === "pause" ? 3 : 9;
-  const cands = [...bots.values()]
-    .filter(
-      (b) => b.state === "working" || b.state === "waiting" || b.state === "error" || b.state === "pause",
-    )
-    .sort((a, b) => rank(a.state) - rank(b.state) || a.id.localeCompare(b.id));
-  return new Set(cands.slice(0, 2).map((b) => b.id));
+  return bots ? pickBubbleIdsFrom([...bots.values()]) : new Set();
 }
 
 function syncOverlayContent(bot: BotRuntime, bubbleIds: Set<string>) {
@@ -517,7 +510,7 @@ function startOffice() {
     }
     if (hit) {
       tooltip.classList.remove("hidden");
-      tooltip.textContent = `${hit.member.label} · ${hit.member.department}`;
+      tooltip.textContent = formatTooltip(hit.member, bots.get(hit.member.id));
       tooltip.style.left = `${ev.clientX - rect.left}px`;
       tooltip.style.top = `${ev.clientY - rect.top}px`;
     } else tooltip.classList.add("hidden");

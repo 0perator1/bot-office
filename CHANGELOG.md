@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.5.1 — 2026-12-11
+
+- Fix: every active bot (`working`, `waiting`, `error`, `pause`) now shows its speech bubble. Previously only two bubbles were shown, so a working bot lost its bubble as soon as two other bots were active.
+- The hover tooltip now also shows the status and status text of an active bot (`Name · Abteilung · Status: Text`); idle bots without text are unchanged.
+- The bubble and tooltip logic lives in `src/frontend/office/bubble.ts` with unit tests, and `npm run smoke:demo` checks that all bubbles of more than two active bots are visible. README screenshots refreshed.
+
 ## 1.5.0 — 2026-12-11
 
 - New: interactive demo panel ("Demo-Steuerung") in the static demo. Pick a bot, set its status (`working`, `waiting`, `error`, `pause`, `idle`) and a short text (validated with the same `parseStatusUpdate` rules and the 120-character cap as the API), pause or restart the auto-demo, or reset everything. Collapsed on phones so it never covers the scene; labelled controls, live status message and keyboard focus styles.

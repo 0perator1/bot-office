@@ -71,6 +71,31 @@ for (const vp of viewports) {
   check(vp.name, /1 Fehler|Fehler/.test(counts) || counts.includes("frei"), `counts: ${counts}`);
   if (outDir) await page.screenshot({ path: `${outDir}/${vp.name}-day.png` });
 
+  // Every active bot shows its speech bubble (no 2-bubble limit)
+  for (const [agent, state, text] of [
+    ["Jarvis", "waiting", "Wartet auf Freigabe"],
+    ["Recherche", "pause", "Kaffeepause"],
+    ["Netzwerk", "error", "Verbindung prüfen"],
+  ]) {
+    await page.selectOption("#demo-agent", agent);
+    await page.selectOption("#demo-state", state);
+    await page.fill("#demo-text", text);
+    await page.click("#demo-form button[type=submit]");
+  }
+  await page.waitForTimeout(2500);
+  const bubbles = await page.evaluate(() =>
+    [...document.querySelectorAll(".bot-bubble")]
+      .filter((e) => !e.classList.contains("hidden") && e.offsetParent !== null)
+      .map((e) => e.textContent.trim()),
+  );
+  for (const text of ["Prüft Build", "Wartet auf Freigabe", "Kaffeepause", "Verbindung prüfen"]) {
+    check(
+      vp.name,
+      bubbles.some((b) => b.startsWith(text)),
+      `bubble "${text}" missing, visible: ${bubbles.join(" | ")}`,
+    );
+  }
+
   // Keyboard reachability of the controls
   await page.focus("#demo-agent");
   await page.keyboard.press("Tab");
