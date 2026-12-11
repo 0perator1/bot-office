@@ -1,6 +1,7 @@
 // Headless smoke check for the static demo (run `npm run preview:demo` first).
 // Usage: node scripts/smoke-demo.mjs [url] [screenshotDir]
-// Checks desktop and mobile (390x844) viewports, toggles night mode and writes screenshots.
+// Checks desktop and mobile (390x844): rendering, the demo control panel (status change, text input,
+// auto-demo toggle, reset) and the day/night toggle. Optionally writes screenshots.
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
@@ -16,7 +17,10 @@ const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 const errors = [];
-let failed = false;
+const failures = [];
+const check = (vp, cond, what) => {
+  if (!cond) failures.push(`${vp}: ${what}`);
+};
 
 for (const vp of viewports) {
   const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
@@ -25,27 +29,76 @@ for (const vp of viewports) {
   await page.addInitScript(() => localStorage.setItem("bot-office-daylight", "day"));
   await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForSelector("#app:not(.hidden)", { timeout: 15000 });
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2000);
+
   const size = await page.$eval("#office", (c) => ({ w: c.width, h: c.height }));
+  check(vp.name, size.w > 0 && size.h > 0, "canvas has no size");
+
+  // Demo panel: visible, collapsed on mobile so it does not cover the scene
+  const panelOpen = await page.$eval("#demo-panel", (d) => d.open);
+  check(vp.name, panelOpen === (vp.name === "desktop"), `panel default open=${panelOpen}`);
+  if (!panelOpen) await page.click("#demo-panel summary");
+  const canvasBox = await page.locator("#office").boundingBox();
+  const panelBox = await page.locator("#demo-panel").boundingBox();
+  const overlaps =
+    panelBox.x < canvasBox.x + canvasBox.width &&
+    panelBox.x + panelBox.width > canvasBox.x &&
+    panelBox.y < canvasBox.y + canvasBox.height &&
+    panelBox.y + panelBox.height > canvasBox.y;
+  check(vp.name, !overlaps, "demo panel overlaps the 3D scene");
+
+  // Manual status change + text input (auto-demo is paused by a manual change)
+  await page.selectOption("#demo-agent", "Entwicklung");
+  await page.selectOption("#demo-state", "error");
+  await page.fill("#demo-text", "Prüft Build " + "x".repeat(200));
+  await page.click("#demo-form button[type=submit]");
+  await page.waitForTimeout(1500);
+  const bot = await page.evaluate(() => {
+    const b = window.__botOffice.bots.get("Entwicklung");
+    return { state: b.state, text: b.text };
+  });
+  check(vp.name, bot.state === "error", `bot state is ${bot.state}`);
+  check(
+    vp.name,
+    bot.text.startsWith("Prüft Build") && bot.text.length === 120,
+    `bot text length ${bot.text.length}`,
+  );
+  const msg = (await page.textContent("#demo-msg"))?.trim();
+  check(vp.name, msg.includes("Entwicklung") && msg.includes("Fehler"), `message: ${msg}`);
+  const autoLabel = (await page.textContent("#demo-auto"))?.trim();
+  check(vp.name, autoLabel === "Auto-Demo starten", `auto label: ${autoLabel}`);
   const counts = (await page.textContent("#counts"))?.trim();
+  check(vp.name, /1 Fehler|Fehler/.test(counts) || counts.includes("frei"), `counts: ${counts}`);
   if (outDir) await page.screenshot({ path: `${outDir}/${vp.name}-day.png` });
+
+  // Keyboard reachability of the controls
+  await page.focus("#demo-agent");
+  await page.keyboard.press("Tab");
+  const focusedId = await page.evaluate(() => document.activeElement?.id);
+  check(vp.name, focusedId === "demo-state", `Tab from agent select goes to ${focusedId}`);
+
+  // Auto-demo on, then reset
+  await page.click("#demo-auto");
+  await page.waitForTimeout(800);
+  check(vp.name, (await page.getAttribute("#demo-auto", "aria-pressed")) === "true", "auto-demo not active");
+  await page.click("#demo-reset");
+  await page.waitForTimeout(1200);
+  const afterReset = await page.evaluate(() => window.__botOffice.bots.get("Entwicklung").state);
+  check(vp.name, afterReset === "idle", `state after reset: ${afterReset}`);
+
+  // Day/night
   const before = await page.getAttribute("body", "data-daylight");
   await page.click("#btn-theme");
   await page.waitForTimeout(800);
   const after = await page.getAttribute("body", "data-daylight");
+  check(vp.name, before === "day" && after === "night", `theme ${before} -> ${after}`);
   if (outDir) await page.screenshot({ path: `${outDir}/${vp.name}-night.png` });
-  const ok = size.w > 0 && size.h > 0 && before === "day" && after === "night";
-  if (!ok) failed = true;
-  console.log(`${vp.name}: ${ok ? "ok" : "FAILED"}`, {
-    canvas: size,
-    counts,
-    theme: `${before} -> ${after}`,
-  });
+  console.log(`${vp.name}: done`, { canvas: size, counts, theme: `${before} -> ${after}` });
   await page.close();
 }
 await browser.close();
-if (errors.length || failed) {
-  console.error("Smoke check failed", errors);
+if (errors.length || failures.length) {
+  console.error("Smoke check failed", { failures, errors });
   process.exit(1);
 }
 console.log("Smoke check ok");
