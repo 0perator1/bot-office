@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.5.0 — 2026-12-11
+
+- New: interactive demo panel ("Demo-Steuerung") in the static demo. Pick a bot, set its status (`working`, `waiting`, `error`, `pause`, `idle`) and a short text (validated with the same `parseStatusUpdate` rules and the 120-character cap as the API), pause or restart the auto-demo, or reset everything. Collapsed on phones so it never covers the scene; labelled controls, live status message and keyboard focus styles.
+- Smoke check: `npm run smoke:demo` now also exercises the demo panel (status change, text input, auto-demo toggle, reset, keyboard focus, no overlap with the scene) on desktop and mobile.
+- Docs: new README screenshots (desktop day with panel, desktop night, mobile) in `docs/screenshots/` (generated with `scripts/readme-shots.mjs`), and a "Using with Grok Bot" section with a generic `curl` example.
+- Tests: unit tests for the demo overrides (40 tests in total).
+- Fix: long unbroken status text no longer overflows speech bubbles.
+
 ## 1.4.0 — 2026-12-10
 
 - New: day/night toggle in the office view (also in the static demo). The choice is stored in the browser; without a saved choice the local time decides. Covered by unit tests.

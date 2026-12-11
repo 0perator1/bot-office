@@ -5,17 +5,23 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/0perator1/bot-office)](https://github.com/0perator1/bot-office/releases)
 
-![Bot Office demo](docs/demo.gif)
+<p align="center">
+  <img src="docs/screenshots/desktop-day.webp" alt="Bot Office demo on desktop in daylight with the demo control panel" width="860">
+</p>
 
 ### ▶ [Live demo: https://0perator1.github.io/bot-office/](https://0perator1.github.io/bot-office/)
 
-The demo is a static build with simulated bot activity only (no backend, no login, no real data).
+The demo is a static build with simulated bot activity only (no backend, no login, no real data). Use the **Demo-Steuerung** panel next to the scene to pick a bot, set its status and a short text, pause or restart the auto-demo, and switch between day and night.
+
+| Night mode | Mobile (390×844) |
+| --- | --- |
+| <img src="docs/screenshots/desktop-night.webp" alt="Bot Office at night on desktop" width="560"> | <img src="docs/screenshots/mobile-day.webp" alt="Bot Office on a phone" width="200"> |
+
+![Bot Office demo animation](docs/demo.gif)
 
 Kurze Zusammenfassung: Ein 3D-Büro, das live zeigt, woran die Grok-Bot-Agenten gerade arbeiten. Die Demo oben läuft komplett im Browser mit simulierten Daten.
 
 A live 3D office that visualizes what Grok Bot agents are doing right now. Each bot has a desk in an isometric scene; status updates move them between working, waiting, idle, and break areas.
-
-![Bot office (high-res screenshot)](docs/screenshot.png)
 
 ## Built with Grok
 
@@ -79,6 +85,29 @@ There is also `POST /api/usage` (same Bearer token) for a weekly usage readout o
 
 The site itself is gated by `SITE_PASSWORD` (`POST /api/login` sets an HTTP-only cookie). See [docs/ADD_BOT.md](docs/ADD_BOT.md) to add a bot, and [BOT_STATUS_RULE.md](BOT_STATUS_RULE.md) for the team status conventions.
 
+## Using with Grok Bot
+
+A Grok Bot (or any script) reports its status with one HTTP request. Give each bot the Worker URL and the status token as environment/secret values, never in prompts or files that are committed.
+
+```bash
+curl -sS -X POST "$BOT_OFFICE_URL/api/status" \
+  -H "Authorization: Bearer $STATUS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"agent": "Research", "state": "working", "text": "Vergleicht Preise"}'
+```
+
+A routine or task prompt can wrap its work like this:
+
+1. At the start: `state: "working"` with a short text (max. 120 characters, longer text is cut).
+2. If it needs a human decision: `state: "waiting"`.
+3. At the end: `state: "done"` (stored as `idle`, the text is cleared). On failure: `state: "error"`.
+
+Example instruction for a Grok Bot routine:
+
+> Before you start, send `working` with a one-line summary to `$BOT_OFFICE_URL/api/status`. When you finish, send `done`. Read the URL and token from the environment; never print them.
+
+Agent names and aliases are listed in `src/shared/roster.ts` (`Zora`, `Research`, `Art Director`, `Update`, `Entwicklung`, ...). Unknown states return `400`, a wrong or missing token `401`.
+
 ## Setup
 
 ```bash
@@ -106,7 +135,7 @@ npm run dev       # build the client and run wrangler dev on http://127.0.0.1:87
 npm run build     # Vite production build to dist/
 npm run build:demo   # static demo (simulated bots, no Worker/login) to dist-demo/, base /bot-office/ for GitHub Pages
 npm run preview:demo # serve that demo build locally at http://127.0.0.1:4173/bot-office/
-npm run smoke:demo   # headless Chromium check (desktop + mobile, day/night) against the running preview (needs `npx playwright install chromium`)
+npm run smoke:demo   # headless Chromium check (desktop + mobile, demo panel, day/night) against the running preview (needs `npx playwright install chromium`)
 npm run deploy    # build + wrangler deploy
 ```
 
