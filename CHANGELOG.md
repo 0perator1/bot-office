@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.6.0 — 2026-12-13
+
+- New: English/German UI toggle (`EN`/`DE` button next to the day/night button, also in the static demo). English is the default; the choice is stored in `localStorage` (`bot-office-lang`) and sets `<html lang>`. A small i18n module (`src/frontend/i18n.ts`) covers the header, status counters, usage box, demo panel and its messages, login screen, tooltips (including localized department names), fallback speech bubbles and the simulated demo texts. Bot names and API ids are unchanged.
+- Smoke check: `npm run smoke:demo` now also verifies the language toggle (EN default, switch to DE, texts and bubbles change, back to EN) on desktop and mobile.
+- Docs: new `docs/demo.gif` (recorded with `scripts/demo-gif.mjs`) and refreshed README screenshots on the English UI; README text now consistently in English.
+- Tests: i18n, tooltip and label tests (51 tests in total).
+
 ## 1.5.1 — 2026-12-11
 
 - Fix: every active bot (`working`, `waiting`, `error`, `pause`) now shows its speech bubble. Previously only two bubbles were shown, so a working bot lost its bubble as soon as two other bots were active.

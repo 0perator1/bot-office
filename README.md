@@ -11,15 +11,13 @@
 
 ### ▶ [Live demo: https://0perator1.github.io/bot-office/](https://0perator1.github.io/bot-office/)
 
-The demo is a static build with simulated bot activity only (no backend, no login, no real data). Use the **Demo-Steuerung** panel next to the scene to pick a bot, set its status and a short text, pause or restart the auto-demo, and switch between day and night.
+The demo is a static build with simulated bot activity only (no backend, no login, no real data). Use the **demo controls** panel next to the scene to pick a bot, set its status and a short text, and pause or restart the auto-demo. The buttons in the scene switch between day and night and between English (default) and German (`EN`/`DE`); the choice is remembered in the browser.
 
 | Night mode | Mobile (390×844) |
 | --- | --- |
 | <img src="docs/screenshots/desktop-night.webp" alt="Bot Office at night on desktop" width="560"> | <img src="docs/screenshots/mobile-day.webp" alt="Bot Office on a phone" width="200"> |
 
 ![Bot Office demo animation](docs/demo.gif)
-
-Kurze Zusammenfassung: Ein 3D-Büro, das live zeigt, woran die Grok-Bot-Agenten gerade arbeiten. Die Demo oben läuft komplett im Browser mit simulierten Daten.
 
 A live 3D office that visualizes what Grok Bot agents are doing right now. Each bot has a desk in an isometric scene; status updates move them between working, waiting, idle, and break areas.
 
@@ -34,8 +32,6 @@ Bot Office is a live 3D dashboard for a team of ten specialized Grok Bot agents 
 - Frontend: Vite + TypeScript + Three.js
 - Backend: Cloudflare Worker + Durable Object (SQLite-backed `OfficeState`)
 - Deployed with Wrangler as a Worker plus static assets
-
-The office has a **day/night toggle** (button in the lower right of the scene); the choice is remembered in the browser.
 
 ## Quick start
 
@@ -135,7 +131,7 @@ npm run dev       # build the client and run wrangler dev on http://127.0.0.1:87
 npm run build     # Vite production build to dist/
 npm run build:demo   # static demo (simulated bots, no Worker/login) to dist-demo/, base /bot-office/ for GitHub Pages
 npm run preview:demo # serve that demo build locally at http://127.0.0.1:4173/bot-office/
-npm run smoke:demo   # headless Chromium check (desktop + mobile, demo panel, day/night) against the running preview (needs `npx playwright install chromium`)
+npm run smoke:demo   # headless Chromium check (desktop + mobile, demo panel, language and day/night toggles) against the running preview (needs `npx playwright install chromium`)
 npm run deploy    # build + wrangler deploy
 ```
 
@@ -146,7 +142,5 @@ Optional: write the public URL to `.office-url` (gitignored) so the status scrip
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## License
-
-MIT-Lizenz, siehe [LICENSE](LICENSE). Copyright (c) 2026 0perator1.
 
 This project is released under the [MIT License](LICENSE). Copyright (c) 2026 0perator1.
