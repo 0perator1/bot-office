@@ -34,6 +34,65 @@ for (const vp of viewports) {
   const size = await page.$eval("#office", (c) => ({ w: c.width, h: c.height }));
   check(vp.name, size.w > 0 && size.h > 0, "canvas has no size");
 
+  // Language toggle: English by default, switch to German and back
+  const DE_RE =
+    /Plant|Prüft|Koordiniert|Druckt|Wechselt|Spielt|Übergabe|Skizziert|Rendert|Bereitet|Verbindungscheck|Kaffeepause|Freigabe|kurze Pause|Liest|Sucht|Vergleicht|Schreibt|Sortiert|Markiert|Schaut|Behebt/;
+  const readUi = () =>
+    page.evaluate(() => ({
+      htmlLang: document.documentElement.lang,
+      langBtn: document.getElementById("btn-lang").textContent.trim(),
+      langLabel: document.getElementById("btn-lang").getAttribute("aria-label"),
+      summary: document.querySelector("#demo-panel summary").textContent.trim(),
+      counts: document.getElementById("counts").textContent.trim(),
+      theme: document.getElementById("btn-theme").textContent.trim(),
+      pill: document.getElementById("live-pill").textContent.trim(),
+      stored: localStorage.getItem("bot-office-lang"),
+      bubbles: [...document.querySelectorAll(".bot-bubble")]
+        .filter((e) => !e.classList.contains("hidden") && e.offsetParent !== null)
+        .map((e) => e.textContent.trim()),
+    }));
+  const en = await readUi();
+  check(vp.name, en.htmlLang === "en" && en.langBtn === "DE", `default lang ${en.htmlLang}/${en.langBtn}`);
+  check(
+    vp.name,
+    en.summary === "Try the demo controls" && en.theme === "Night",
+    `EN texts: ${en.summary}/${en.theme}`,
+  );
+  check(vp.name, /working/.test(en.counts) && /idle/.test(en.counts), `EN counts: ${en.counts}`);
+  check(vp.name, /^DEMO · simulated/.test(en.pill), `EN pill: ${en.pill}`);
+  check(
+    vp.name,
+    en.bubbles.length > 0 && !en.bubbles.some((b) => DE_RE.test(b)),
+    `EN bubbles: ${en.bubbles.join(" | ")}`,
+  );
+  await page.click("#btn-lang");
+  await page.waitForTimeout(1200);
+  const de = await readUi();
+  check(
+    vp.name,
+    de.htmlLang === "de" && de.langBtn === "EN" && de.stored === "de",
+    `DE lang ${de.htmlLang}/${de.langBtn}/${de.stored}`,
+  );
+  check(
+    vp.name,
+    de.summary === "Demo-Steuerung ausprobieren" && de.theme === "Nacht",
+    `DE texts: ${de.summary}/${de.theme}`,
+  );
+  check(vp.name, /arbeiten/.test(de.counts) && /frei/.test(de.counts), `DE counts: ${de.counts}`);
+  check(
+    vp.name,
+    de.bubbles.some((b) => DE_RE.test(b)),
+    `DE bubbles: ${de.bubbles.join(" | ")}`,
+  );
+  await page.click("#btn-lang");
+  await page.waitForTimeout(1200);
+  const back = await readUi();
+  check(
+    vp.name,
+    back.htmlLang === "en" && back.stored === "en" && back.summary === "Try the demo controls",
+    "toggle back to EN failed",
+  );
+
   // Demo panel: visible, collapsed on mobile so it does not cover the scene
   const panelOpen = await page.$eval("#demo-panel", (d) => d.open);
   check(vp.name, panelOpen === (vp.name === "desktop"), `panel default open=${panelOpen}`);
@@ -64,11 +123,11 @@ for (const vp of viewports) {
     `bot text length ${bot.text.length}`,
   );
   const msg = (await page.textContent("#demo-msg"))?.trim();
-  check(vp.name, msg.includes("Entwicklung") && msg.includes("Fehler"), `message: ${msg}`);
+  check(vp.name, msg.includes("Entwicklung") && msg.includes("Error"), `message: ${msg}`);
   const autoLabel = (await page.textContent("#demo-auto"))?.trim();
-  check(vp.name, autoLabel === "Auto-Demo starten", `auto label: ${autoLabel}`);
+  check(vp.name, autoLabel === "Start auto-demo", `auto label: ${autoLabel}`);
   const counts = (await page.textContent("#counts"))?.trim();
-  check(vp.name, /1 Fehler|Fehler/.test(counts) || counts.includes("frei"), `counts: ${counts}`);
+  check(vp.name, /1 error/.test(counts), `counts: ${counts}`);
   if (outDir) await page.screenshot({ path: `${outDir}/${vp.name}-day.png` });
 
   // Every active bot shows its speech bubble (no 2-bubble limit)

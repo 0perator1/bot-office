@@ -29,10 +29,10 @@ async function open(viewport, theme) {
 }
 
 async function scenario(page) {
-  await setStatus(page, "Entwicklung", "working", "Schreibt Tests");
-  await setStatus(page, "Jarvis", "waiting", "Wartet auf Freigabe");
-  await setStatus(page, "Recherche", "pause", "Kaffeepause");
-  await setStatus(page, "Netzwerk", "error", "Verbindung prüfen");
+  await setStatus(page, "Entwicklung", "working", "Writing tests");
+  await setStatus(page, "Jarvis", "waiting", "Waiting for approval");
+  await setStatus(page, "Recherche", "pause", "Coffee break");
+  await setStatus(page, "Netzwerk", "error", "Checking the connection");
   await page.waitForTimeout(6000); // let the bots walk to their spots
 }
 
