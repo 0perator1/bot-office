@@ -2,13 +2,13 @@ import { parseStatusUpdate, STATUS_TEXT_MAX, type AgentState } from "../../share
 
 export { STATUS_TEXT_MAX };
 
-/** States offered in the demo panel (`done` is stored as `idle`, so it is not listed). */
-export const DEMO_STATE_OPTIONS: ReadonlyArray<{ value: AgentState; label: string }> = [
-  { value: "working", label: "Arbeitet" },
-  { value: "waiting", label: "Wartet auf dich" },
-  { value: "error", label: "Fehler" },
-  { value: "pause", label: "Pause" },
-  { value: "idle", label: "Frei" },
+/** States offered in the demo panel (`done` is stored as `idle`, so it is not listed). Labels come from i18n (`state.*`). */
+export const DEMO_STATE_OPTIONS: ReadonlyArray<{ value: AgentState }> = [
+  { value: "working" },
+  { value: "waiting" },
+  { value: "error" },
+  { value: "pause" },
+  { value: "idle" },
 ];
 
 export interface DemoEntry {

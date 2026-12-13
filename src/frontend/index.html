@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Meine Bots</title>
+    <title>My Bots</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
     <div id="login" class="login hidden" aria-live="polite">
       <form id="login-form" class="login-card" autocomplete="current-password">
-        <h1>Meine Bots</h1>
-        <p>Passwortgeschützt.</p>
+        <h1><span data-i18n="brand.accent">My</span> <span data-i18n="brand.rest">Bots</span></h1>
+        <p data-i18n="login.protected">Password protected.</p>
         <label>
-          Passwort
+          <span data-i18n="login.password">Password</span>
           <input id="password" type="password" name="password" required autofocus />
         </label>
-        <button type="submit">Eintreten</button>
+        <button type="submit" data-i18n="login.submit">Enter</button>
         <p id="login-error" class="error" hidden role="alert"></p>
       </form>
     </div>
@@ -24,55 +24,86 @@
       <div class="shell">
         <header class="topbar">
           <div class="brand-row">
-            <h1 class="brand"><span class="brand-accent">Meine</span> Bots</h1>
+            <h1 class="brand">
+              <span class="brand-accent" data-i18n="brand.accent">My</span>
+              <span data-i18n="brand.rest">Bots</span>
+            </h1>
             <div id="live-pill" class="live-pill" aria-live="polite">LIVE · …</div>
           </div>
           <div id="counts" class="counts" aria-live="polite">–</div>
-          <div id="feed-warn" class="warn hidden" role="alert">Feed still / Warnung</div>
+          <div id="feed-warn" class="warn hidden" role="alert" data-i18n="feed.warn">
+            Feed quiet / warning
+          </div>
         </header>
 
         <main class="stage-card">
           <canvas
             id="office"
             role="img"
-            aria-label="Isometrisches 3D-Büro mit dem aktuellen Status der Bots"
+            aria-label="Isometric 3D office showing the current status of the bots"
+            data-i18n-attr="aria-label:canvas.label"
           ></canvas>
           <div id="overlays" class="overlays" aria-hidden="true"></div>
-          <div id="sim-badge" class="sim-badge hidden">Simulation</div>
+          <div id="sim-badge" class="sim-badge hidden" data-i18n="sim.badge">Simulation</div>
           <div class="stage-controls">
             <span class="controls-spacer"></span>
-            <button id="btn-theme" type="button" class="btn-sim btn-theme" aria-pressed="false">Nacht</button>
-            <button id="btn-simulate" type="button" class="btn-sim">Simulieren</button>
+            <button
+              id="btn-lang"
+              type="button"
+              class="btn-sim btn-theme btn-lang"
+              aria-label="Switch language to German"
+              data-i18n-attr="aria-label:lang.label"
+              data-i18n="lang.switchTo"
+            >
+              DE
+            </button>
+            <button
+              id="btn-theme"
+              type="button"
+              class="btn-sim btn-theme"
+              aria-pressed="false"
+              aria-label="Switch between day and night lighting"
+              data-i18n-attr="aria-label:theme.label"
+            >
+              Night
+            </button>
+            <button id="btn-simulate" type="button" class="btn-sim">Simulate</button>
           </div>
           <div id="tooltip" class="tooltip hidden"></div>
         </main>
 
         <div class="side-col">
-          <section class="usage-card" aria-label="Wochen-Nutzung">
-            <div class="usage-label">Wochen-Nutzung</div>
-            <div id="usage-main" class="usage-main">noch keine Daten</div>
+          <section class="usage-card" aria-label="Weekly usage" data-i18n-attr="aria-label:usage.title">
+            <div class="usage-label" data-i18n="usage.title">Weekly usage</div>
+            <div id="usage-main" class="usage-main">no data yet</div>
             <div id="usage-meta" class="usage-meta"></div>
           </section>
           <details id="demo-panel" class="demo-panel" hidden>
-            <summary>Demo-Steuerung ausprobieren</summary>
+            <summary data-i18n="demo.summary">Try the demo controls</summary>
             <form id="demo-form" class="demo-form" autocomplete="off">
               <label
-                >Bot
+                ><span data-i18n="demo.bot">Bot</span>
                 <select id="demo-agent" name="agent"></select
               ></label>
               <label
-                >Status
+                ><span data-i18n="demo.status">Status</span>
                 <select id="demo-state" name="state"></select
               ></label>
               <label
-                >Text <input id="demo-text" name="text" type="text" placeholder="z. B. Prüft Build"
+                ><span data-i18n="demo.text">Text</span>
+                <input
+                  id="demo-text"
+                  name="text"
+                  type="text"
+                  placeholder="e.g. Checking build"
+                  data-i18n-attr="placeholder:demo.placeholder"
               /></label>
               <div class="demo-actions">
-                <button type="submit" class="demo-btn primary">Setzen</button>
+                <button type="submit" class="demo-btn primary" data-i18n="demo.set">Set</button>
                 <button type="button" id="demo-auto" class="demo-btn" aria-pressed="false">
-                  Auto-Demo starten
+                  Start auto-demo
                 </button>
-                <button type="button" id="demo-reset" class="demo-btn">Zurücksetzen</button>
+                <button type="button" id="demo-reset" class="demo-btn" data-i18n="demo.reset">Reset</button>
               </div>
               <p id="demo-msg" class="demo-msg" role="status" aria-live="polite"></p>
             </form>

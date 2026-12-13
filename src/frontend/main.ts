@@ -12,7 +12,8 @@ import {
 import { DAYLIGHT_STORAGE_KEY, resolveDaylight, toggleDaylight, type DaylightMode } from "./office/daylight";
 import { createDemoOverrides } from "./office/demoControls";
 import { initDemoPanel, type DemoPanelApi } from "./office/demoPanel";
-import { formatTooltip, pickBubbleIds as pickBubbleIdsFrom } from "./office/bubble";
+import { bubbleFallback, formatTooltip, pickBubbleIds as pickBubbleIdsFrom } from "./office/bubble";
+import { getLocale, initLang, onLangChange, setLang, t, toggleLang, getLang } from "./i18n";
 import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
@@ -33,6 +34,8 @@ const usageMain = document.getElementById("usage-main")!;
 const usageMeta = document.getElementById("usage-meta")!;
 const btnSim = document.getElementById("btn-simulate") as HTMLButtonElement;
 const btnTheme = document.getElementById("btn-theme") as HTMLButtonElement;
+const btnLang = document.getElementById("btn-lang") as HTMLButtonElement;
+initLang();
 const simBadge = document.getElementById("sim-badge")!;
 const tooltip = document.getElementById("tooltip")!;
 const canvas = document.getElementById("office") as HTMLCanvasElement;
@@ -78,7 +81,7 @@ function showApp() {
 
 function formatBerlinTime(ts: number | null | undefined): string {
   if (!ts) return "–";
-  return new Intl.DateTimeFormat("de-DE", {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: "Europe/Berlin",
     hour: "2-digit",
     minute: "2-digit",
@@ -87,7 +90,7 @@ function formatBerlinTime(ts: number | null | undefined): string {
 
 function formatBerlinStamp(ts: number | null | undefined): string {
   if (!ts) return "";
-  return new Intl.DateTimeFormat("de-DE", {
+  return new Intl.DateTimeFormat(getLocale(), {
     timeZone: "Europe/Berlin",
     day: "2-digit",
     month: "2-digit",
@@ -145,15 +148,7 @@ function syncOverlayContent(bot: BotRuntime, bubbleIds: Set<string>) {
     bubbleIds.has(bot.id) &&
     (bot.state === "working" || bot.state === "waiting" || bot.state === "error" || bot.state === "pause");
   if (show) {
-    bubble.textContent =
-      bot.text ||
-      (bot.state === "waiting"
-        ? "Wartet …"
-        : bot.state === "error"
-          ? "Fehler"
-          : bot.state === "pause"
-            ? "Pause"
-            : "Arbeitet …");
+    bubble.textContent = bot.text || bubbleFallback(bot.state);
     bubble.classList.remove("hidden");
   } else {
     bubble.classList.add("hidden");
@@ -360,6 +355,8 @@ function projectOverlays() {
   }
 }
 
+let lastSnapshot: Parameters<typeof applySnapshot>[0] | null = null;
+
 function applySnapshot(data: {
   agents: Record<string, { agent: string; state: string; text: string; updatedAt: number }>;
   usage: {
@@ -372,6 +369,7 @@ function applySnapshot(data: {
   serverTime: number;
 }) {
   if (!bots || !office) return;
+  lastSnapshot = data;
 
   if (!sim?.active) {
     for (const member of TEAM) {
@@ -413,16 +411,21 @@ function applySnapshot(data: {
     else if (st === "pause") pause++;
     else idle++;
   }
-  countsEl.textContent =
-    `${working} arbeiten · ${waiting} warten auf dich · ${idle} frei` +
-    (pause ? ` · ${pause} Pause` : "") +
-    (error ? ` · ${error} Fehler` : "");
+  countsEl.textContent = [
+    t("counts.working", { n: working }),
+    t("counts.waiting", { n: waiting }),
+    t("counts.idle", { n: idle }),
+    pause ? t("counts.pause", { n: pause }) : "",
+    error ? t("counts.error", { n: error }) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  livePill.textContent = `LIVE · Stand ${formatBerlinTime(data.serverTime)}`;
+  livePill.textContent = t("live.asOf", { time: formatBerlinTime(data.serverTime) });
   if (data.feed.quietWarning || !data.feed.feedOk) {
     livePill.classList.add("warn-pill");
     feedWarn.classList.remove("hidden");
-    feedWarn.textContent = data.feed.feedOk ? "Feed seit ≥45 Min. still" : "Feed-Fehler";
+    feedWarn.textContent = data.feed.feedOk ? t("feed.quiet") : t("feed.error");
   } else {
     livePill.classList.remove("warn-pill");
     feedWarn.classList.add("hidden");
@@ -430,19 +433,19 @@ function applySnapshot(data: {
 
   const u = data.usage;
   if (u.remainingPercent == null && !u.remainingLabel) {
-    usageMain.textContent = "noch keine Daten";
+    usageMain.textContent = t("usage.none");
     usageMeta.textContent = "";
     office.setUsageTexture(null);
   } else {
     const pctStr =
       u.remainingPercent != null
-        ? `${u.remainingPercent.toLocaleString("de-DE", { maximumFractionDigits: 1 })} % übrig`
+        ? t("usage.left", { n: u.remainingPercent.toLocaleString(getLocale(), { maximumFractionDigits: 1 }) })
         : null;
-    const main = [u.remainingLabel || pctStr, u.resetsAt ? `Reset ${u.resetsAt}` : null]
+    const main = [u.remainingLabel || pctStr, u.resetsAt ? t("usage.reset", { value: u.resetsAt }) : null]
       .filter(Boolean)
       .join(" · ");
-    usageMain.textContent = main || "noch keine Daten";
-    usageMeta.textContent = u.updatedAt ? `Stand ${formatBerlinStamp(u.updatedAt)} Uhr` : "";
+    usageMain.textContent = main || t("usage.none");
+    usageMeta.textContent = u.updatedAt ? t("usage.asOf", { stamp: formatBerlinStamp(u.updatedAt) }) : "";
     office.setUsageTexture(u.remainingPercent);
   }
 
@@ -469,7 +472,7 @@ async function poll() {
   } catch {
     livePill.classList.add("warn-pill");
     feedWarn.classList.remove("hidden");
-    feedWarn.textContent = "Feed-Fehler";
+    feedWarn.textContent = t("feed.error");
   }
 }
 
@@ -483,7 +486,7 @@ function startOffice() {
   sim = createSimulator(bots, office.scene, (active) => {
     simBadge.classList.toggle("hidden", !active);
     btnSim.classList.toggle("active", active);
-    btnSim.textContent = active ? "Stoppen" : "Simulieren";
+    btnSim.textContent = active ? t("sim.stop") : t("sim.start");
     demoPanel?.setAutoActive(active);
   });
 
@@ -520,11 +523,18 @@ function startOffice() {
   let daylight: DaylightMode = resolveDaylight(safeStorage("get"), new Date().getHours());
   const applyDaylight = () => {
     office?.setDaylight(daylight);
-    btnTheme.textContent = daylight === "night" ? "Tag" : "Nacht";
+    btnTheme.textContent = daylight === "night" ? t("theme.toDay") : t("theme.toNight");
     btnTheme.setAttribute("aria-pressed", String(daylight === "night"));
     document.body.dataset.daylight = daylight;
   };
   applyDaylight();
+  btnLang.addEventListener("click", () => setLang(toggleLang(getLang())));
+  onLangChange(() => {
+    applyDaylight();
+    btnSim.textContent = sim?.active ? t("sim.stop") : t("sim.start");
+    if (DEMO) demoTick();
+    else if (lastSnapshot) applySnapshot(lastSnapshot);
+  });
   btnTheme.addEventListener("click", () => {
     daylight = toggleDaylight(daylight);
     safeStorage("set", daylight);
@@ -578,11 +588,11 @@ function demoTick() {
   const now = Date.now();
   applySnapshot({
     agents: demoOverrides.toAgents(),
-    usage: { remainingPercent: 72, remainingLabel: "Demo-Daten", resetsAt: null, updatedAt: now },
+    usage: { remainingPercent: 72, remainingLabel: t("usage.demo"), resetsAt: null, updatedAt: now },
     feed: { quietWarning: false, feedOk: true },
     serverTime: now,
   });
-  livePill.textContent = "DEMO · simulierte Aktivität";
+  livePill.textContent = t("live.demo");
 }
 
 form.addEventListener("submit", async (e) => {
@@ -594,7 +604,7 @@ form.addEventListener("submit", async (e) => {
   });
   if (!res.ok) {
     loginError.hidden = false;
-    loginError.textContent = "Falsches Passwort";
+    loginError.textContent = t("login.wrong");
     return;
   }
   passwordInput.value = "";
