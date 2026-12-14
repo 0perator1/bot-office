@@ -17,11 +17,14 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       sourcemap: !demo,
       assetsInlineLimit: 0,
-      rollupOptions: {
+      // Vite 8 (Rolldown): manualChunks is no longer applied, use codeSplitting groups.
+      rolldownOptions: {
         output: {
-          manualChunks(id) {
-            if (id.includes("node_modules/three/build/three.core")) return "three-core";
-            if (id.includes("node_modules/three/")) return "three";
+          codeSplitting: {
+            groups: [
+              { name: "three-core", test: /node_modules[\\/]three[\\/]build[\\/]three\.core/ },
+              { name: "three", test: /node_modules[\\/]three[\\/]/ },
+            ],
           },
         },
       },
