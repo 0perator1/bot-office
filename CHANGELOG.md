@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.7.2 — 2026-12-14
+
+- Fix: speech bubbles and name labels were stuck off-screen in Chromium (and Edge) when the system requests reduced motion (`prefers-reduced-motion: reduce`, e.g. Windows "Animation effects" off). The reduced-motion rule enabled a transition on every property, and because the labels are repositioned every animation frame, Chromium kept that transition at its start value. Labels no longer transition.
+- Smoke check: `npm run smoke:demo` now also checks in Chromium and WebKit, on desktop and mobile, with and without reduced motion, that a speech bubble and the name labels are visible inside the scene shortly after loading.
+- Dependencies: TypeScript 5.9.3 → 6.0.3, ESLint 10.16.0 → 10.17.0.
+
 ## 1.7.1 — 2026-12-14
 
 - Dependencies: Vite 6.4.5 → 8.4.2, Playwright 1.65.2 → 1.66.0, `@types/node` 26.6.11 → 26.6.12.
