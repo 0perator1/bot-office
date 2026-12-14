@@ -2,6 +2,7 @@ import { createOffice, updateResearchScreens, blinkServers } from "./office/scen
 import {
   createBots,
   applyBotStatus,
+  onBotStatus,
   updateBotMotion,
   updateIdleLeisure,
   setLeisureSpots,
@@ -14,6 +15,8 @@ import { createDemoOverrides } from "./office/demoControls";
 import { initDemoPanel, type DemoPanelApi } from "./office/demoPanel";
 import { bubbleFallback, formatTooltip, pickBubbleIds as pickBubbleIdsFrom } from "./office/bubble";
 import { getLocale, initLang, onLangChange, setLang, t, toggleLang, getLang } from "./i18n";
+import { createActivityFeed } from "./office/activityFeed";
+import { parseUrlState, syncUrl } from "./urlState";
 import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
@@ -35,7 +38,13 @@ const usageMeta = document.getElementById("usage-meta")!;
 const btnSim = document.getElementById("btn-simulate") as HTMLButtonElement;
 const btnTheme = document.getElementById("btn-theme") as HTMLButtonElement;
 const btnLang = document.getElementById("btn-lang") as HTMLButtonElement;
-initLang();
+const urlState = parseUrlState(location.search);
+initLang(urlState.lang);
+const activityFeed = createActivityFeed(document.getElementById("activity-list")!);
+onBotStatus((bot, state, text) => activityFeed.record(bot.id, state, text));
+// Mobile: activity list starts collapsed below the scene.
+if (window.matchMedia("(max-width: 900px)").matches)
+  document.getElementById("activity")?.removeAttribute("open");
 const simBadge = document.getElementById("sim-badge")!;
 const tooltip = document.getElementById("tooltip")!;
 const canvas = document.getElementById("office") as HTMLCanvasElement;
@@ -520,7 +529,7 @@ function startOffice() {
   });
   canvas.addEventListener("pointerleave", () => tooltip.classList.add("hidden"));
 
-  let daylight: DaylightMode = resolveDaylight(safeStorage("get"), new Date().getHours());
+  let daylight: DaylightMode = resolveDaylight(urlState.theme ?? safeStorage("get"), new Date().getHours());
   const applyDaylight = () => {
     office?.setDaylight(daylight);
     btnTheme.textContent = daylight === "night" ? t("theme.toDay") : t("theme.toNight");
@@ -528,8 +537,13 @@ function startOffice() {
     document.body.dataset.daylight = daylight;
   };
   applyDaylight();
-  btnLang.addEventListener("click", () => setLang(toggleLang(getLang())));
+  btnLang.addEventListener("click", () => {
+    setLang(toggleLang(getLang()));
+    syncUrl({ lang: getLang() });
+  });
   onLangChange(() => {
+    activityFeed.rerender();
+    office?.refreshLabels();
     applyDaylight();
     btnSim.textContent = sim?.active ? t("sim.stop") : t("sim.start");
     if (DEMO) demoTick();
@@ -538,6 +552,7 @@ function startOffice() {
   btnTheme.addEventListener("click", () => {
     daylight = toggleDaylight(daylight);
     safeStorage("set", daylight);
+    syncUrl({ theme: daylight });
     applyDaylight();
   });
 
