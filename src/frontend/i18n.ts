@@ -72,6 +72,25 @@ const EN = {
   "err.agent und state erforderlich": "agent and state are required",
   "err.ungültiger state": "invalid state",
   "err.ungültiger Body": "invalid body",
+  "room.lead": "Leadership",
+  "room.atelier": "Studio",
+  "room.hq": "HQ",
+  "room.network": "Network",
+  "room.free-1": "Updates",
+  "room.free-2": "Secretariat",
+  "room.mail": "Mail room",
+  "room.research": "Research",
+  "room.home": "Facilities",
+  "room.kitchen": "Kitchen",
+  "room.lounge-l": "Lounge",
+  "room.meeting": "Meeting room",
+  "room.workshop": "Workshop",
+  "room.free-3": "Development",
+  "scene.plaqueOffice": "OFFICE",
+  "scene.quota": "Quota",
+  "scene.statusTitle": "Status",
+  "activity.title": "Recent activity",
+  "activity.empty": "No activity yet",
 } as const;
 
 export type MessageKey = keyof typeof EN;
@@ -145,6 +164,25 @@ const DE: Record<MessageKey, string> = {
   "err.agent und state erforderlich": "agent und state erforderlich",
   "err.ungültiger state": "ungültiger state",
   "err.ungültiger Body": "ungültiger Body",
+  "room.lead": "Leitung",
+  "room.atelier": "Atelier",
+  "room.hq": "HQ",
+  "room.network": "Netzwerk",
+  "room.free-1": "Updates",
+  "room.free-2": "Sekretariat",
+  "room.mail": "Poststelle",
+  "room.research": "Recherche",
+  "room.home": "Haustechnik",
+  "room.kitchen": "Küche",
+  "room.lounge-l": "Lounge",
+  "room.meeting": "Besprechung",
+  "room.workshop": "Werkstatt",
+  "room.free-3": "Entwicklung",
+  "scene.plaqueOffice": "BÜRO",
+  "scene.quota": "Kontingent",
+  "scene.statusTitle": "Status",
+  "activity.title": "Letzte Aktivität",
+  "activity.empty": "Noch keine Aktivität",
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { en: EN, de: DE };
@@ -276,8 +314,9 @@ export function setLang(lang: Lang, opts: { persist?: boolean } = {}) {
   if (changed) for (const fn of listeners) fn(lang);
 }
 
-export function initLang(): Lang {
-  setLang(resolveLang(readStored()), { persist: false });
+/** Language on load: a valid shared-link value wins over localStorage, which wins over the default. */
+export function initLang(override?: string | null): Lang {
+  setLang(isLang(override) ? override : resolveLang(readStored()), { persist: false });
   return current;
 }
 

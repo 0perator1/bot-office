@@ -5,6 +5,7 @@ import {
   SIM_LINES,
   SIM_TEXT,
   getLang,
+  initLang,
   interpolate,
   resolveLang,
   setLang,
@@ -14,7 +15,7 @@ import {
   translateApiError,
   translateDepartment,
 } from "./i18n";
-import { TEAM } from "../shared/roster";
+import { MODULES, TEAM } from "../shared/roster";
 
 afterEach(() => setLang("en", { persist: false }));
 
@@ -62,5 +63,21 @@ describe("i18n", () => {
       expect(SIM_LINES.de[m.id]).toHaveLength(3);
     }
     expect(Object.keys(SIM_TEXT.en)).toEqual(Object.keys(SIM_TEXT.de));
+  });
+
+  it("translates every room label of the scene and the wall plaque", () => {
+    expect(Object.keys(MESSAGES.en)).toEqual(Object.keys(MESSAGES.de));
+    for (const m of MODULES.filter((x) => x.id !== "lounge-r"))
+      expect(`room.${m.id}` in MESSAGES.en).toBe(true);
+    expect(translate("en", "room.kitchen")).toBe("Kitchen");
+    expect(translate("de", "room.kitchen")).toBe("Küche");
+    expect(translate("en", "scene.plaqueOffice")).toBe("OFFICE");
+    expect(translate("de", "scene.plaqueOffice")).toBe("BÜRO");
+  });
+
+  it("lets a valid shared-link language override the default and ignores invalid ones", () => {
+    expect(initLang("de")).toBe("de");
+    expect(initLang("fr")).toBe("en");
+    expect(initLang(null)).toBe("en");
   });
 });

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { getLang, t as tr, type MessageKey } from "../i18n";
 import { DAYLIGHT_PRESETS, type DaylightMode } from "./daylight";
 import { MODULES, MODULE_SIZE, moduleCenter, officeBounds, TEAM, type OfficeModule } from "../team";
 import { createAmenities, type AmenitiesHandles, type DashboardData } from "./amenities";
@@ -72,19 +73,36 @@ function woodFloorTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function carpetLabel(text: string, free = false): THREE.Mesh {
+/** Canvas textures with language-dependent text: repainted in place (no new textures, no leaks). */
+const labelTextures = new Set<THREE.CanvasTexture>();
+const labelRepainters: Array<() => void> = [];
+/** Text currently drawn per label texture (also exposed as `data-scene-labels` on the canvas for smoke checks). */
+const drawnLabels = new Map<THREE.CanvasTexture, string>();
+
+function registerLabel(tex: THREE.CanvasTexture, repaint: () => void) {
+  labelTextures.add(tex);
+  labelRepainters.push(repaint);
+  repaint();
+}
+
+function carpetLabel(getText: () => string, free = false): THREE.Mesh {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 128;
   const ctx = c.getContext("2d")!;
-  ctx.clearRect(0, 0, 512, 128);
-  ctx.fillStyle = free ? "rgba(60,70,80,0.55)" : "rgba(30,35,40,0.62)";
-  ctx.font = "700 48px Segoe UI, system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text.toUpperCase(), 256, 64);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
+  registerLabel(tex, () => {
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.fillStyle = free ? "rgba(60,70,80,0.55)" : "rgba(30,35,40,0.62)";
+    ctx.font = "700 48px Segoe UI, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const text = getText().toUpperCase();
+    drawnLabels.set(tex, text);
+    ctx.fillText(text, 256, 64);
+    tex.needsUpdate = true;
+  });
   const mesh = new THREE.Mesh(
     new THREE.PlaneGeometry(MODULE_SIZE * 0.72, MODULE_SIZE * 0.18),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
@@ -330,6 +348,8 @@ export interface OfficeHandles {
   setUsageTexture: (pct: number | null) => void;
   setDaylight: (mode: DaylightMode) => void;
   setDashboard: (data: DashboardData) => void;
+  /** Repaint all language-dependent canvas labels (room names, wall plaque, dashboard). */
+  refreshLabels: () => void;
   resize: () => void;
   render: () => void;
   dispose: () => void;
@@ -339,7 +359,7 @@ export interface OfficeHandles {
 /** Neutral wall plaque with a short text label (no third-party marks). */
 function addWallPlaque(
   scene: THREE.Scene,
-  label: string,
+  getLabel: () => string,
   opts: { x: number; y: number; z: number; w: number; h: number },
 ) {
   const plate = box(opts.w + 0.08, opts.h + 0.08, 0.04, 0xd8dde4, opts.x, opts.y, opts.z - 0.01, {
@@ -352,21 +372,26 @@ function addWallPlaque(
   c.width = vertical ? 256 : 512;
   c.height = vertical ? 512 : 256;
   const ctx = c.getContext("2d")!;
-  ctx.fillStyle = "#eef1f5";
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = "#3a4450";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  if (vertical) {
-    ctx.font = "700 72px Segoe UI, system-ui, sans-serif";
-    const letters = label.split("");
-    const step = c.height / (letters.length + 1);
-    letters.forEach((ch, i) => ctx.fillText(ch, c.width / 2, step * (i + 1)));
-  } else {
-    ctx.font = "700 96px Segoe UI, system-ui, sans-serif";
-    ctx.fillText(label, c.width / 2, c.height / 2);
-  }
   const tex = new THREE.CanvasTexture(c);
+  registerLabel(tex, () => {
+    const label = getLabel();
+    drawnLabels.set(tex, label);
+    ctx.fillStyle = "#eef1f5";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "#3a4450";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    if (vertical) {
+      ctx.font = "700 72px Segoe UI, system-ui, sans-serif";
+      const letters = label.split("");
+      const step = c.height / (letters.length + 1);
+      letters.forEach((ch, i) => ctx.fillText(ch, c.width / 2, step * (i + 1)));
+    } else {
+      ctx.font = "700 96px Segoe UI, system-ui, sans-serif";
+      ctx.fillText(label, c.width / 2, c.height / 2);
+    }
+    tex.needsUpdate = true;
+  });
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   const mesh = new THREE.Mesh(
@@ -378,6 +403,9 @@ function addWallPlaque(
 }
 
 export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
+  labelRepainters.length = 0;
+  labelTextures.clear();
+  drawnLabels.clear();
   const bounds = officeBounds();
   const plateW = bounds.maxX - bounds.minX;
   const plateD = bounds.maxZ - bounds.minZ;
@@ -491,7 +519,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   {
     const zLogo = bounds.minZ + 0.155;
     // Between window 0 and 1, above Atelier/HQ
-    addWallPlaque(scene, "TEAM", {
+    addWallPlaque(scene, () => "TEAM", {
       x: -5.05,
       y: 1.55,
       z: zLogo,
@@ -499,7 +527,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
       h: 1.05,
     });
     // Between window 2 and 3, above the workshop / kitchen side
-    addWallPlaque(scene, "BÜRO", {
+    addWallPlaque(scene, () => tr("scene.plaqueOffice"), {
       x: 5.15,
       y: 1.7,
       z: zLogo,
@@ -520,7 +548,8 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
       scene.add(carpet);
     }
     if (mod.id !== "lounge-r") {
-      const label = carpetLabel(mod.label, mod.kind === "free");
+      const roomKey = `room.${mod.id}` as MessageKey;
+      const label = carpetLabel(() => tr(roomKey), mod.kind === "free");
       label.position.set(c.x, 0.085, c.z + MODULE_SIZE * 0.28);
       scene.add(label);
     }
@@ -532,6 +561,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   dashCanvas.height = 640;
   const dashTex = new THREE.CanvasTexture(dashCanvas);
   dashTex.colorSpace = THREE.SRGBColorSpace;
+  let lastDash: { pct: number | null; clock: string } = { pct: null, clock: "" };
   paintDash(dashCanvas, null, "");
 
   const researchScreens: THREE.Mesh[] = [];
@@ -563,13 +593,26 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   const amenities = createAmenities(scene, { lowDetail });
 
   function setUsageTexture(pct: number | null) {
+    lastDash = { pct, clock: "" };
     paintDash(dashCanvas, pct, "");
     dashTex.needsUpdate = true;
   }
 
   function setDashboard(data: DashboardData) {
     amenities.setDashboard(data);
+    lastDash = { pct: data.remainingPercent, clock: data.clockLabel };
     paintDash(dashCanvas, data.remainingPercent, data.clockLabel);
+    dashTex.needsUpdate = true;
+  }
+
+  function publishLabels() {
+    canvas.dataset.sceneLabels = [...drawnLabels.values()].join("|");
+  }
+
+  function refreshLabels() {
+    for (const repaint of labelRepainters) repaint();
+    publishLabels();
+    paintDash(dashCanvas, lastDash.pct, lastDash.clock);
     dashTex.needsUpdate = true;
   }
 
@@ -670,10 +713,16 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     renderer.render(scene, camera);
   }
   function dispose() {
+    for (const tex of labelTextures) tex.dispose();
+    labelTextures.clear();
+    drawnLabels.clear();
+    labelRepainters.length = 0;
+    dashTex.dispose();
     renderer.dispose();
   }
 
   resize();
+  publishLabels();
   return {
     scene,
     camera,
@@ -684,6 +733,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     setUsageTexture,
     setDaylight,
     setDashboard,
+    refreshLabels,
     tick: (dt, now) => {
       amenities.tick(dt, now);
       const t = now / 1000;
@@ -719,15 +769,21 @@ function paintDash(canvas: HTMLCanvasElement, pct: number | null, clock: string)
   ctx.fillStyle = "#f8fafc";
   ctx.font = "800 72px Segoe UI, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(pct != null ? `${pct.toFixed(1).replace(".", ",")} %` : "–", cx, cy + 20);
+  ctx.fillText(
+    pct != null
+      ? `${pct.toFixed(1).replace(".", getLang() === "de" ? "," : ".")}${getLang() === "de" ? " %" : "%"}`
+      : "–",
+    cx,
+    cy + 20,
+  );
   ctx.fillStyle = "#94a3b8";
   ctx.font = "600 28px Segoe UI, sans-serif";
-  ctx.fillText("Kontingent", cx, cy + 60);
+  ctx.fillText(tr("scene.quota"), cx, cy + 60);
   // bars
   ctx.textAlign = "left";
   ctx.fillStyle = "#e2e8f0";
   ctx.font = "700 36px Segoe UI, sans-serif";
-  ctx.fillText("Status", 520, 120);
+  ctx.fillText(tr("scene.statusTitle"), 520, 120);
   if (clock) {
     ctx.fillStyle = "#38bdf8";
     ctx.font = "700 48px Segoe UI, sans-serif";
