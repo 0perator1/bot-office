@@ -475,6 +475,58 @@ body.demo .btn-theme {
   gap: 0.7rem;
 }
 
+/* Activity feed */
+.activity-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+}
+.activity-card summary {
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.activity-list {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.activity-list li {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.4rem;
+  align-items: baseline;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  min-width: 0;
+}
+.activity-list time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.activity-list .act-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity-list .act-bot {
+  font-weight: 700;
+}
+.activity-empty {
+  margin: 0.45rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.activity-list:not(:empty) + .activity-empty {
+  display: none;
+}
+
 /* Demo control panel (static demo only) */
 .demo-panel {
   border: 1px solid rgba(255, 255, 255, 0.1);

@@ -216,6 +216,14 @@ export function createBots(scene: THREE.Scene): Map<BotId, BotRuntime> {
   return map;
 }
 
+type StatusListener = (bot: BotRuntime, state: VisualState, text: string) => void;
+let statusListener: StatusListener | null = null;
+
+/** Registers one observer that sees every applyBotStatus call (used by the activity feed). */
+export function onBotStatus(fn: StatusListener | null) {
+  statusListener = fn;
+}
+
 export function applyBotStatus(
   bot: BotRuntime,
   state: VisualState,
@@ -226,6 +234,7 @@ export function applyBotStatus(
   const prev = bot.state;
   bot.state = state;
   bot.text = text;
+  statusListener?.(bot, state, text);
   bot.handoff = !!opts.handoff;
 
   if (state === "pause") {
