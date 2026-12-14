@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.7.1 — 2026-12-14
+
+- Dependencies: Vite 6.4.5 → 8.4.2, Playwright 1.65.2 → 1.66.0, `@types/node` 26.6.11 → 26.6.12.
+- Build: Vite 8 uses Rolldown, which no longer applies `rollupOptions.output.manualChunks`. The Three.js chunk split (`three-core`, `three`) now uses `build.rolldownOptions.output.codeSplitting` groups, so the chunk size warning stays gone. No other changes were needed; the Node 22 used in CI satisfies Vite 8 (`^20.19.0 || >=22.12.0`).
+- Dependabot: TypeScript 7 is ignored for now (`>=7`), because typescript-eslint does not support it yet.
+
 ## 1.7.0 — 2026-12-14
 
 - New: translated 3D scene labels. Room names on the floor, the wall sign (`OFFICE` / `BÜRO`) and the dashboard screen texts (quota, status, number format) follow the language toggle live. The canvas textures are repainted in place and disposed with the scene, so switching languages does not leak textures.
