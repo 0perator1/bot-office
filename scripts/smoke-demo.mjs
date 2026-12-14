@@ -340,7 +340,7 @@ for (const [bname, bt] of [
   await page.waitForTimeout(1500);
   const r = await page.evaluate(() => {
     const symbol =
-      /[\p{Extended_Pictographic}\p{So}\u2190-\u21FF\u2300-\u23FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]/u;
+      /[\p{Extended_Pictographic}\p{So}\u2190-\u21FF\u2300-\u23FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF]/u;
     const items = [...document.querySelectorAll("#activity-list li")];
     return {
       entries: items.length,
