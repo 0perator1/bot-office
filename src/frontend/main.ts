@@ -115,13 +115,21 @@ function icoClass(state: VisualState): string {
   if (state === "pause") return "pause";
   return "ok";
 }
-/** Blitz for working, check for idle; cup for pause */
-function icoGlyph(state: VisualState): string {
-  if (state === "working") return "↯";
-  if (state === "waiting") return "…";
-  if (state === "error") return "!";
-  if (state === "pause") return "☕";
-  return "✓";
+/** Font-independent pill icons (inline SVG, no emoji or symbol glyphs). */
+const ICO_SVG: Record<string, string> = {
+  working:
+    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9 1 3.5 9H8l-1 6 5.5-8H8z" fill="currentColor"/></svg>',
+  waiting:
+    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="3.5" cy="8" r="1.6" fill="currentColor"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12.5" cy="8" r="1.6" fill="currentColor"/></svg>',
+  error:
+    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="7" y="3" width="2" height="6.5" rx="1" fill="currentColor"/><circle cx="8" cy="12.3" r="1.2" fill="currentColor"/></svg>',
+  pause:
+    '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5h8v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="currentColor"/><path d="M11 6h1.2a1.8 1.8 0 0 1 0 3.6H11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  idle: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 8.5 3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+function icoSvg(state: string): string {
+  return ICO_SVG[state] ?? ICO_SVG.idle;
 }
 
 function ensureOverlays() {
@@ -133,7 +141,7 @@ function ensureOverlays() {
       el.className = "bot-overlay";
       el.innerHTML = `
         <div class="bot-bubble hidden"></div>
-        <div class="bot-pill"><span class="ico ok">✓</span><span class="name"></span></div>
+        <div class="bot-pill"><span class="ico ok" aria-hidden="true"></span><span class="name"></span></div>
         <div class="bot-stem"></div>`;
       overlaysRoot.appendChild(el);
       overlayEls.set(bot.id, el);
@@ -151,7 +159,11 @@ function syncOverlayContent(bot: BotRuntime, bubbleIds: Set<string>) {
   if (!el) return;
   const ico = el.querySelector(".ico") as HTMLElement;
   ico.className = "ico " + icoClass(bot.state);
-  ico.textContent = icoGlyph(bot.state);
+  const svg = icoSvg(bot.state);
+  if (ico.dataset.svg !== svg) {
+    ico.innerHTML = svg;
+    ico.dataset.svg = svg;
+  }
   const bubble = el.querySelector(".bot-bubble") as HTMLElement;
   const show =
     bubbleIds.has(bot.id) &&

@@ -41,16 +41,13 @@ export function createActivityLog(max = ACTIVITY_MAX): ActivityLog {
   };
 }
 
-export const STATE_ICONS: Record<string, string> = {
-  working: "🟢",
-  waiting: "🟡",
-  idle: "⚪",
-  pause: "🔵",
-  error: "🔴",
-};
+/** Statuses that have their own dot colour; anything else is shown like `idle`. */
+export const DOT_STATES = ["working", "waiting", "idle", "pause", "error"] as const;
 
-export function stateIcon(state: string): string {
-  return STATE_ICONS[state] ?? "⚪";
+/** CSS class of the font-independent status dot (`status-dot status-<state>`). */
+export function statusDotClass(state: string): string {
+  const known = (DOT_STATES as readonly string[]).includes(state) || state === "done";
+  return `status-dot status-${known ? state : "idle"}`;
 }
 
 /** HH:MM:SS in Berlin time, formatted for the given locale. */

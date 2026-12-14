@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTIVITY_MAX, createActivityLog, formatActivityTime, stateIcon } from "./activity";
+import { ACTIVITY_MAX, createActivityLog, formatActivityTime, statusDotClass } from "./activity";
 
 describe("activity log", () => {
   it("ignores the idle baseline", () => {
@@ -48,13 +48,20 @@ describe("activity log", () => {
     expect(log.record("a", "working", "x")).not.toBeNull();
   });
 
+  it("uses no emoji or symbol characters for status icons", () => {
+    for (const s of ["working", "waiting", "idle", "pause", "error", "done", "x"]) {
+      expect(statusDotClass(s)).toMatch(/^[a-z -]+$/);
+    }
+  });
+
   it("gives unique ids and has icons and time format", () => {
     const log = createActivityLog();
     const a = log.record("a", "working", "1")!;
     const b = log.record("a", "error", "2")!;
     expect(a.id).not.toBe(b.id);
-    expect(stateIcon("error")).toBe("🔴");
-    expect(stateIcon("unknown")).toBe("⚪");
+    expect(statusDotClass("error")).toBe("status-dot status-error");
+    expect(statusDotClass("working")).toBe("status-dot status-working");
+    expect(statusDotClass("unknown")).toBe("status-dot status-idle");
     expect(formatActivityTime(Date.UTC(2026, 0, 15, 11, 5, 9), "en")).toBe("12:05:09");
   });
 });

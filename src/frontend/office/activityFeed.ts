@@ -1,4 +1,4 @@
-import { createActivityLog, formatActivityTime, stateIcon, type ActivityEntry } from "./activity";
+import { createActivityLog, formatActivityTime, statusDotClass, type ActivityEntry } from "./activity";
 import { stateLabel } from "./bubble";
 import { TEAM } from "../../shared/roster";
 import { getLocale } from "../i18n";
@@ -21,7 +21,19 @@ function buildRow(e: ActivityEntry): HTMLLIElement {
   time.textContent = formatActivityTime(e.ts, getLocale());
   const who = document.createElement("span");
   who.className = "act-bot";
-  who.textContent = `${stateIcon(e.state)} ${TEAM.find((m) => m.id === e.botId)?.label ?? e.botId}`;
+  const dot = document.createElement("span");
+  dot.className = statusDotClass(e.state);
+  dot.setAttribute("aria-hidden", "true");
+  dot.dataset.state = e.state;
+  const name = document.createElement("span");
+  name.textContent = TEAM.find((m) => m.id === e.botId)?.label ?? e.botId;
+  // Status as text for screen readers (the dot itself is decorative).
+  const sr = document.createElement("span");
+  sr.className = "sr-only act-state";
+  sr.textContent = stateLabel(e.state);
+  who.appendChild(dot);
+  who.appendChild(sr);
+  who.appendChild(name);
   const text = document.createElement("span");
   text.className = "act-text";
   text.textContent = rowText(e);

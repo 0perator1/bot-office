@@ -319,6 +319,50 @@ for (const [bname, bt] of [
   }
   await rb.close();
 }
+// Status icons must not depend on fonts: no emoji / symbol glyphs in the activity feed or bot pills,
+// and one status dot per activity entry.
+for (const [bname, bt] of [
+  ["chromium", chromium],
+  ["webkit", webkit],
+]) {
+  const ib = await bt.launch(
+    bname === "chromium"
+      ? { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }
+      : {},
+  );
+  const page = await ib.newPage({ viewport: { width: 1280, height: 800 } });
+  page.on("pageerror", (e) => errors.push(`${bname} icons: ${e}`));
+  await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+  await page.waitForSelector("#app:not(.hidden)", { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll("#activity-list li").length >= 2, null, {
+    timeout: 15000,
+  });
+  await page.waitForTimeout(1500);
+  const r = await page.evaluate(() => {
+    const symbol =
+      /[\p{Extended_Pictographic}\p{So}\u2190-\u21FF\u2300-\u23FF\u25A0-\u25FF\u2600-\u27BF\u2B00-\u2BFF\uFE0F]/u;
+    const items = [...document.querySelectorAll("#activity-list li")];
+    return {
+      entries: items.length,
+      dots: items.filter(
+        (li) => li.querySelectorAll(".act-bot > .status-dot[aria-hidden='true']").length === 1,
+      ).length,
+      feedSymbols: symbol.test(document.getElementById("activity-list").textContent),
+      pillSymbols: [...document.querySelectorAll(".bot-pill .ico")].some((x) => symbol.test(x.textContent)),
+      pillSvg: [...document.querySelectorAll(".bot-pill .ico")].filter((x) => x.querySelector("svg")).length,
+      pills: document.querySelectorAll(".bot-pill .ico").length,
+    };
+  });
+  check(`${bname} icons`, r.entries >= 2 && r.dots === r.entries, `status dots ${r.dots}/${r.entries}`);
+  check(`${bname} icons`, !r.feedSymbols, "activity feed contains emoji or symbol glyphs");
+  check(
+    `${bname} icons`,
+    !r.pillSymbols && r.pills > 0 && r.pillSvg === r.pills,
+    `pill icons: ${JSON.stringify(r)}`,
+  );
+  console.log(`${bname} icons:`, r);
+  await ib.close();
+}
 await browser.close();
 if (errors.length || failures.length) {
   console.error("Smoke check failed", { failures, errors });
