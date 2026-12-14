@@ -464,6 +464,15 @@ body.demo .btn-sim {
   }
 }
 
+/* The reduced-motion rule above turns on a transition for every property. The bot labels
+   (name pills and speech bubbles) are repositioned via inline transform on every animation
+   frame, so in Chromium that transition restarts each frame and stays at its start value:
+   every label ends up clipped outside the scene. Labels must never transition. */
+.bot-overlay,
+.bot-stem {
+  transition: none !important;
+}
+
 /* Day/night toggle stays visible in the static demo */
 body.demo .btn-theme {
   display: inline-block;

@@ -3,7 +3,7 @@
 // Checks desktop and mobile (390x844): rendering, the demo control panel (status change, text input,
 // auto-demo toggle, reset) and the day/night toggle. Optionally writes screenshots.
 import { mkdirSync } from "node:fs";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
 
 const url = process.argv[2] || "http://127.0.0.1:4173/bot-office/";
 const outDir = process.argv[3] || "";
@@ -246,6 +246,78 @@ for (const vp of viewports) {
   }
   console.log(`${vp.name}: done`, { canvas: size, counts, theme: `${before} -> ${after}` });
   await page.close();
+}
+// Reduced motion (e.g. Windows "Animation effects" off): name pills and speech bubbles must stay
+// inside the scene. Checked in Chromium and WebKit, desktop and mobile, without URL parameters.
+for (const [bname, bt] of [
+  ["chromium", chromium],
+  ["webkit", webkit],
+]) {
+  let rb;
+  try {
+    rb = await bt.launch(
+      bname === "chromium"
+        ? { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }
+        : {},
+    );
+  } catch (e) {
+    failures.push(`${bname}: cannot launch (${String(e).split("\n")[0]})`);
+    continue;
+  }
+  for (const vp of [
+    { name: "desktop", opts: { viewport: { width: 1280, height: 800 } } },
+    { name: "mobile", opts: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+  ]) {
+    const label = `${bname}-${vp.name}-reduced-motion`;
+    for (const rm of ["reduce", "no-preference"]) {
+      const ctx = await rb.newContext({ ...vp.opts, reducedMotion: rm });
+      const page = await ctx.newPage();
+      page.on("pageerror", (e) => errors.push(`${label}: ${e}`));
+      await page.addInitScript(() => localStorage.setItem("bot-office-daylight", "night"));
+      await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
+      await page.waitForSelector("#app:not(.hidden)", { timeout: 15000 });
+      let res = { visible: 0, pills: 0 };
+      for (let i = 0; i < 16 && res.visible < 1; i++) {
+        await page.waitForTimeout(500);
+        res = await page.evaluate(() => {
+          const cv = document.getElementById("office").getBoundingClientRect();
+          const inside = (r) => {
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            return (
+              r.width > 0 &&
+              r.height > 0 &&
+              cx >= cv.left &&
+              cx <= cv.right &&
+              cy >= cv.top &&
+              cy <= cv.bottom
+            );
+          };
+          const visible = [...document.querySelectorAll(".bot-bubble:not(.hidden)")].filter((b) => {
+            const cs = getComputedStyle(b);
+            const ov = b.closest(".bot-overlay");
+            return (
+              cs.display !== "none" &&
+              cs.visibility !== "hidden" &&
+              Number(cs.opacity) > 0 &&
+              (!ov || Number(getComputedStyle(ov).opacity) > 0) &&
+              inside(b.getBoundingClientRect())
+            );
+          }).length;
+          const pills = [...document.querySelectorAll(".bot-pill")].filter((x) =>
+            inside(x.getBoundingClientRect()),
+          ).length;
+          return { visible, pills };
+        });
+      }
+      check(`${label} (${rm})`, res.visible >= 1, `no speech bubble visible inside the scene within 8 s`);
+      check(`${label} (${rm})`, res.pills >= 5, `only ${res.pills} name pills inside the scene`);
+      if (outDir && rm === "reduce") await page.screenshot({ path: `${outDir}/${label}.png` });
+      console.log(`${label} (${rm}):`, res);
+      await ctx.close();
+    }
+  }
+  await rb.close();
 }
 await browser.close();
 if (errors.length || failures.length) {
