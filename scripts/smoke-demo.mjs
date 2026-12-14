@@ -170,6 +170,41 @@ for (const vp of viewports) {
   const afterReset = await page.evaluate(() => window.__botOffice.bots.get("Entwicklung").state);
   check(vp.name, afterReset === "idle", `state after reset: ${afterReset}`);
 
+  // 3D labels follow the language (EN default -> DE -> EN)
+  const labels = () => page.$eval("#office", (c) => c.dataset.sceneLabels || "");
+  const labelsEn = await labels();
+  check(vp.name, /OFFICE/.test(labelsEn) && /KITCHEN/.test(labelsEn), `EN scene labels: ${labelsEn}`);
+  await page.click("#btn-lang");
+  await page.waitForTimeout(300);
+  const labelsDe = await labels();
+  check(
+    vp.name,
+    /BÜRO/.test(labelsDe) && /KÜCHE/.test(labelsDe) && !/KITCHEN/.test(labelsDe),
+    `DE scene labels: ${labelsDe}`,
+  );
+  check(vp.name, new URL(page.url()).searchParams.get("lang") === "de", `URL after toggle: ${page.url()}`);
+  await page.click("#btn-lang");
+  await page.waitForTimeout(300);
+  check(vp.name, /OFFICE/.test(await labels()), "scene labels did not switch back to EN");
+
+  // Activity feed fills up from status changes (demo simulator)
+  await page.waitForFunction(() => document.querySelectorAll("#activity-list li").length >= 2, null, {
+    timeout: 15000,
+  });
+  const feed = await page.evaluate(() => ({
+    rows: document.querySelectorAll("#activity-list li").length,
+    live: document.getElementById("activity-list").getAttribute("aria-live"),
+    title: document.getElementById("activity-title").textContent.trim(),
+    firstTime: document.querySelector("#activity-list li time")?.textContent,
+  }));
+  check(vp.name, feed.rows >= 2 && feed.rows <= 8, `feed rows: ${feed.rows}`);
+  check(
+    vp.name,
+    feed.live === "polite" && feed.title === "Recent activity",
+    `feed a11y/title: ${JSON.stringify(feed)}`,
+  );
+  check(vp.name, /^\d{2}:\d{2}:\d{2}$/.test(feed.firstTime || ""), `feed time: ${feed.firstTime}`);
+
   // Day/night
   const before = await page.getAttribute("body", "data-daylight");
   await page.click("#btn-theme");
@@ -177,6 +212,38 @@ for (const vp of viewports) {
   const after = await page.getAttribute("body", "data-daylight");
   check(vp.name, before === "day" && after === "night", `theme ${before} -> ${after}`);
   if (outDir) await page.screenshot({ path: `${outDir}/${vp.name}-night.png` });
+  // Shareable link: ?lang=de&theme=night opens German + night directly (other params stay)
+  {
+    const shared = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+    shared.on("pageerror", (e) => errors.push(`${vp.name} shared: ${e.stack}`));
+    const sep = url.includes("?") ? "&" : "?";
+    await shared.goto(`${url}${sep}lang=de&theme=night&simulate=1`, {
+      waitUntil: "networkidle",
+      timeout: 60000,
+    });
+    await shared.waitForSelector("#app:not(.hidden)", { timeout: 15000 });
+    await shared.waitForTimeout(1000);
+    const s = await shared.evaluate(() => ({
+      lang: document.documentElement.lang,
+      theme: document.body.dataset.daylight,
+      themeBtn: document.getElementById("btn-theme").textContent.trim(),
+      labels: document.getElementById("office").dataset.sceneLabels,
+    }));
+    check(vp.name, s.lang === "de" && s.theme === "night", `shared link: ${JSON.stringify(s)}`);
+    check(
+      vp.name,
+      s.themeBtn === "Tag" && /BÜRO/.test(s.labels || ""),
+      `shared link UI: ${JSON.stringify(s)}`,
+    );
+    await shared.click("#btn-theme");
+    const kept = new URL(shared.url()).searchParams;
+    check(
+      vp.name,
+      kept.get("simulate") === "1" && kept.get("theme") === "day" && kept.get("lang") === "de",
+      `URL params: ${shared.url()}`,
+    );
+    await shared.close();
+  }
   console.log(`${vp.name}: done`, { canvas: size, counts, theme: `${before} -> ${after}` });
   await page.close();
 }

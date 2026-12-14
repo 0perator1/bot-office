@@ -37,8 +37,8 @@ async function scenario(page) {
 }
 
 for (const [name, viewport, theme] of [
-  ["desktop-day", { width: 1280, height: 800 }, "day"],
-  ["desktop-night", { width: 1280, height: 800 }, "night"],
+  ["desktop-day", { width: 1280, height: 900 }, "day"],
+  ["desktop-night", { width: 1280, height: 900 }, "night"],
   ["mobile-day", { width: 390, height: 844 }, "day"],
 ]) {
   const page = await open(viewport, theme);
