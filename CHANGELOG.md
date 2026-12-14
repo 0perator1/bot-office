@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.7.3 — 2026-12-14
+
+- Fix: status icons no longer depend on fonts. On Windows (Chrome/Edge) the emoji circles in "Recent activity" (working, waiting, pause, error) showed as empty boxes because the font lacked the glyphs. The activity feed now uses coloured CSS dots (`.status-dot.status-<state>`); the working dot pulses gently, and the pulse is off with `prefers-reduced-motion`.
+- The status icons in the bot name pills (lightning, ellipsis, exclamation, coffee cup, check mark) are now inline SVG instead of font glyphs.
+- Accessibility: icons are `aria-hidden`; each activity entry carries the status as visually hidden text for screen readers.
+- Smoke check: `npm run smoke:demo` now verifies in Chromium and WebKit that the activity feed and pill icons contain no emoji or symbol glyphs and that every activity entry has exactly one status dot.
+- Tests: status dot class tests replace the emoji icon tests.
+
 ## 1.7.2 — 2026-12-14
 
 - Fix: speech bubbles and name labels were stuck off-screen in Chromium (and Edge) when the system requests reduced motion (`prefers-reduced-motion: reduce`, e.g. Windows "Animation effects" off). The reduced-motion rule enabled a transition on every property, and because the labels are repositioned every animation frame, Chromium kept that transition at its start value. Labels no longer transition.
