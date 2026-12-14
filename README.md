@@ -13,6 +13,10 @@
 
 The demo is a static build with simulated bot activity only (no backend, no login, no real data). Use the **demo controls** panel next to the scene to pick a bot, set its status and a short text, and pause or restart the auto-demo. The buttons in the scene switch between day and night and between English (default) and German (`EN`/`DE`); the choice is remembered in the browser.
 
+The **Recent activity** list next to the scene shows the last status changes (time, bot, status, text) and updates live.
+
+**Shareable links:** `?lang=en|de` and `?theme=day|night` override the saved choice (and the time of day) on load, e.g. [`/bot-office/?lang=de&theme=night`](https://0perator1.github.io/bot-office/?lang=de&theme=night). The address bar follows the toggles; other parameters such as `simulate=1` are kept, and invalid values are ignored.
+
 | Night mode | Mobile (390×844) |
 | --- | --- |
 | <img src="docs/screenshots/desktop-night.webp" alt="Bot Office at night on desktop" width="560"> | <img src="docs/screenshots/mobile-day.webp" alt="Bot Office on a phone" width="200"> |

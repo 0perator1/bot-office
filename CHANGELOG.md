@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.7.0 — 2026-12-14
+
+- New: translated 3D scene labels. Room names on the floor, the wall sign (`OFFICE` / `BÜRO`) and the dashboard screen texts (quota, status, number format) follow the language toggle live. The canvas textures are repainted in place and disposed with the scene, so switching languages does not leak textures.
+- New: "Recent activity" list in the side column with the last 8 status changes (time, bot, status icon, text). It is fed from `applyBotStatus` (live and demo), filters repeated entries without a real change, is announced politely (`aria-live="polite"`) and collapsed below the scene on phones. The logic lives in `src/frontend/office/activity.ts` with unit tests.
+- New: shareable links. `?lang=en|de` and `?theme=day|night` override `localStorage` and the time of day on load; toggling updates the URL with `history.replaceState` and keeps other parameters such as `simulate=1`. Invalid values are ignored (`src/frontend/urlState.ts`, with tests).
+- Smoke check: `npm run smoke:demo` now also verifies the translated 3D labels, that the activity list fills up, and that `?lang=de&theme=night` opens directly in German night mode.
+- Docs: README notes on the activity list and shareable links; refreshed screenshots (activity list visible) and demo GIF.
+- Tests: 65 unit tests in total.
+
 ## 1.6.0 — 2026-12-13
 
 - New: English/German UI toggle (`EN`/`DE` button next to the day/night button, also in the static demo). English is the default; the choice is stored in `localStorage` (`bot-office-lang`) and sets `<html lang>`. A small i18n module (`src/frontend/i18n.ts`) covers the header, status counters, usage box, demo panel and its messages, login screen, tooltips (including localized department names), fallback speech bubbles and the simulated demo texts. Bot names and API ids are unchanged.
