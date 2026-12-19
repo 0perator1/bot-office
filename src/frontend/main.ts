@@ -17,6 +17,7 @@ import { bubbleFallback, formatTooltip, pickBubbleIds as pickBubbleIdsFrom } fro
 import { getLocale, initLang, onLangChange, setLang, t, toggleLang, getLang } from "./i18n";
 import { createActivityFeed } from "./office/activityFeed";
 import { parseUrlState, syncUrl } from "./urlState";
+import { bindShortcuts } from "./shortcuts";
 import { createSimulator } from "./office/simulate";
 import { TEAM, AGENT_ALIASES, type BotId } from "./team";
 import * as THREE from "three";
@@ -38,6 +39,11 @@ const usageMeta = document.getElementById("usage-meta")!;
 const btnSim = document.getElementById("btn-simulate") as HTMLButtonElement;
 const btnTheme = document.getElementById("btn-theme") as HTMLButtonElement;
 const btnLang = document.getElementById("btn-lang") as HTMLButtonElement;
+const btnHelp = document.getElementById("btn-help") as HTMLButtonElement;
+const shortcutsModal = document.getElementById("shortcuts-modal") as HTMLDivElement;
+const btnShortcutsClose = document.getElementById("btn-shortcuts-close") as HTMLButtonElement;
+const activityDetails = document.getElementById("activity") as HTMLDetailsElement;
+const demoPanelDetails = document.getElementById("demo-panel") as HTMLDetailsElement;
 const urlState = parseUrlState(location.search);
 initLang(urlState.lang);
 const activityFeed = createActivityFeed(document.getElementById("activity-list")!);
@@ -572,6 +578,43 @@ function startOffice() {
     if (!sim) return;
     if (sim.active) sim.stop();
     else sim.start();
+  });
+
+  let lastFocusBeforeHelp: HTMLElement | null = null;
+  const isHelpOpen = () => !shortcutsModal.classList.contains("hidden");
+  const setHelpOpen = (open: boolean) => {
+    if (open === isHelpOpen()) return;
+    if (open) {
+      lastFocusBeforeHelp = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      shortcutsModal.classList.remove("hidden");
+      btnHelp.setAttribute("aria-expanded", "true");
+      btnShortcutsClose.focus();
+    } else {
+      shortcutsModal.classList.add("hidden");
+      btnHelp.setAttribute("aria-expanded", "false");
+      (lastFocusBeforeHelp ?? btnHelp).focus();
+      lastFocusBeforeHelp = null;
+    }
+  };
+  btnHelp.addEventListener("click", () => setHelpOpen(!isHelpOpen()));
+  btnShortcutsClose.addEventListener("click", () => setHelpOpen(false));
+  shortcutsModal.addEventListener("click", (ev) => {
+    if (ev.target === shortcutsModal) setHelpOpen(false);
+  });
+
+  bindShortcuts({
+    isEnabled: () => !appEl.classList.contains("hidden"),
+    isHelpOpen,
+    isDemoAvailable: () => DEMO && !demoPanelDetails.hidden,
+    onAction: (action) => {
+      if (action === "toggle-theme") btnTheme.click();
+      else if (action === "toggle-lang") btnLang.click();
+      else if (action === "toggle-sim") btnSim.click();
+      else if (action === "toggle-activity") activityDetails.open = !activityDetails.open;
+      else if (action === "toggle-demo") demoPanelDetails.open = !demoPanelDetails.open;
+      else if (action === "toggle-help") setHelpOpen(!isHelpOpen());
+      else if (action === "close-help") setHelpOpen(false);
+    },
   });
   if (DEMO) {
     demoPanel = initDemoPanel({

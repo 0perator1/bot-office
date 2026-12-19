@@ -91,6 +91,16 @@ const EN = {
   "scene.statusTitle": "Status",
   "activity.title": "Recent activity",
   "activity.empty": "No activity yet",
+  "shortcuts.openLabel": "Keyboard shortcuts (?)",
+  "shortcuts.title": "Keyboard shortcuts",
+  "shortcuts.close": "Close keyboard shortcuts",
+  "shortcuts.theme": "Toggle day / night lighting",
+  "shortcuts.lang": "Switch language (EN / DE)",
+  "shortcuts.sim": "Start / stop simulation",
+  "shortcuts.activity": "Toggle recent activity",
+  "shortcuts.demo": "Toggle demo controls",
+  "shortcuts.help": "Show / hide this help",
+  "shortcuts.esc": "Close dialog",
 } as const;
 
 export type MessageKey = keyof typeof EN;
@@ -183,6 +193,16 @@ const DE: Record<MessageKey, string> = {
   "scene.statusTitle": "Status",
   "activity.title": "Letzte Aktivität",
   "activity.empty": "Noch keine Aktivität",
+  "shortcuts.openLabel": "Tastenkürzel (?)",
+  "shortcuts.title": "Tastenkürzel",
+  "shortcuts.close": "Tastenkürzel schließen",
+  "shortcuts.theme": "Tag- / Nachtbeleuchtung umschalten",
+  "shortcuts.lang": "Sprache wechseln (EN / DE)",
+  "shortcuts.sim": "Simulation starten / stoppen",
+  "shortcuts.activity": "Letzte Aktivität ein- / ausklappen",
+  "shortcuts.demo": "Demo-Steuerung ein- / ausklappen",
+  "shortcuts.help": "Diese Hilfe ein- / ausblenden",
+  "shortcuts.esc": "Dialog schließen",
 };
 
 export const MESSAGES: Record<Lang, Record<MessageKey, string>> = { en: EN, de: DE };

@@ -17,6 +17,8 @@ The **Recent activity** list next to the scene shows the last status changes (ti
 
 **Shareable links:** `?lang=en|de` and `?theme=day|night` override the saved choice (and the time of day) on load, e.g. [`/bot-office/?lang=de&theme=night`](https://0perator1.github.io/bot-office/?lang=de&theme=night). The address bar follows the toggles; other parameters such as `simulate=1` are kept, and invalid values are ignored.
 
+**Keyboard shortcuts:** press `T` (day/night), `L` (EN/DE), `S` (simulation), `A` (recent activity), `D` (demo controls in demo mode), or `?` to open the shortcut help overlay (`Esc` closes it).
+
 | Night mode | Mobile (390×844) |
 | --- | --- |
 | <img src="docs/screenshots/desktop-night.webp" alt="Bot Office at night on desktop" width="560"> | <img src="docs/screenshots/mobile-day.webp" alt="Bot Office on a phone" width="200"> |

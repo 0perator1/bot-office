@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.8.0 — 2026-12-19
+
+- **Keyboard shortcuts:** single-key controls for day/night lighting (`T`), language EN/DE (`L`), simulation (`S`), recent activity (`A`), demo controls (`D` in demo mode), and an accessible shortcut help overlay (`?`, closed with `Escape`). Shortcuts are ignored while typing in inputs or when modifier keys are held.
+- **OpenGraph & Twitter Card social preview:** added `og:*` and `twitter:*` metadata plus a `1200×630` `og-preview.png` rendered from the daylight 3D demo so shared links on GitHub and X render a rich preview card.
+- **Dependency updates:** updated `vite` (`8.4.4`), `wrangler` (`4.176.0`), `playwright` (`1.66.1`), `prettier` (`3.10.3`), `typescript-eslint` (`8.76.0`), and `@cloudflare/workers-types` (`5.20261217.1`). `typescript` stays on `6.0.3`.
+
 ## 1.7.3 — 2026-12-14
 
 - Fix: status icons no longer depend on fonts. On Windows (Chrome/Edge) the emoji circles in "Recent activity" (working, waiting, pause, error) showed as empty boxes because the font lacked the glyphs. The activity feed now uses coloured CSS dots (`.status-dot.status-<state>`); the working dot pulses gently, and the pulse is off with `prefers-reduced-motion`.

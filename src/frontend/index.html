@@ -4,6 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>My Bots</title>
+    <meta
+      name="description"
+      content="Isometric 3D live dashboard showing AI agents at work in a virtual office, with day/night lighting, activity feed, and interactive demo controls."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bot Office — Isometric 3D AI Agent Dashboard" />
+    <meta
+      property="og:description"
+      content="Isometric 3D live dashboard showing AI agents at work in a virtual office, with day/night lighting, activity feed, and interactive demo controls."
+    />
+    <meta property="og:url" content="https://0perator1.github.io/bot-office/" />
+    <meta property="og:image" content="https://0perator1.github.io/bot-office/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Isometric 3D virtual office in daylight showing ten AI agents at their desks with live status labels and activity feed"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bot Office — Isometric 3D AI Agent Dashboard" />
+    <meta
+      name="twitter:description"
+      content="Isometric 3D live dashboard showing AI agents at work in a virtual office, with day/night lighting, activity feed, and interactive demo controls."
+    />
+    <meta name="twitter:image" content="https://0perator1.github.io/bot-office/og-preview.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Isometric 3D virtual office in daylight showing ten AI agents at their desks with live status labels and activity feed"
+    />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -47,6 +76,19 @@
           <div id="sim-badge" class="sim-badge hidden" data-i18n="sim.badge">Simulation</div>
           <div class="stage-controls">
             <span class="controls-spacer"></span>
+            <button
+              id="btn-help"
+              type="button"
+              class="btn-sim btn-theme btn-help"
+              aria-haspopup="dialog"
+              aria-controls="shortcuts-modal"
+              aria-expanded="false"
+              aria-label="Keyboard shortcuts (?)"
+              title="Keyboard shortcuts (?)"
+              data-i18n-attr="aria-label:shortcuts.openLabel;title:shortcuts.openLabel"
+            >
+              ?
+            </button>
             <button
               id="btn-lang"
               type="button"
@@ -114,6 +156,59 @@
             </form>
           </details>
         </div>
+      </div>
+    </div>
+
+    <div
+      id="shortcuts-modal"
+      class="shortcuts-modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shortcuts-title"
+    >
+      <div class="shortcuts-card">
+        <div class="shortcuts-head">
+          <h2 id="shortcuts-title" data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+          <button
+            id="btn-shortcuts-close"
+            type="button"
+            class="shortcuts-close"
+            aria-label="Close keyboard shortcuts"
+            data-i18n-attr="aria-label:shortcuts.close"
+          >
+            &times;
+          </button>
+        </div>
+        <dl class="shortcuts-list">
+          <div class="shortcut-row">
+            <dt><kbd>T</kbd></dt>
+            <dd data-i18n="shortcuts.theme">Toggle day / night lighting</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt><kbd>L</kbd></dt>
+            <dd data-i18n="shortcuts.lang">Switch language (EN / DE)</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt><kbd>S</kbd></dt>
+            <dd data-i18n="shortcuts.sim">Start / stop simulation</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt><kbd>A</kbd></dt>
+            <dd data-i18n="shortcuts.activity">Toggle recent activity</dd>
+          </div>
+          <div class="shortcut-row demo-only-shortcut">
+            <dt><kbd>D</kbd></dt>
+            <dd data-i18n="shortcuts.demo">Toggle demo controls</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt><kbd>?</kbd></dt>
+            <dd data-i18n="shortcuts.help">Show / hide this help</dd>
+          </div>
+          <div class="shortcut-row">
+            <dt><kbd>Esc</kbd></dt>
+            <dd data-i18n="shortcuts.esc">Close dialog</dd>
+          </div>
+        </dl>
       </div>
     </div>
 
