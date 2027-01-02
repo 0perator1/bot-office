@@ -19,8 +19,8 @@ async function setStatus(page, agent, state, text) {
   await page.click("#demo-form button[type=submit]");
 }
 
-async function open(viewport, theme) {
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
+async function open(viewport, theme, deviceScaleFactor = 2) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor });
   await page.addInitScript((t) => localStorage.setItem("bot-office-daylight", t), theme);
   await page.goto(url, { waitUntil: "networkidle", timeout: 60000 });
   await page.waitForSelector("#app:not(.hidden)");
@@ -33,22 +33,42 @@ async function scenario(page) {
   await setStatus(page, "Jarvis", "waiting", "Waiting for approval");
   await setStatus(page, "Recherche", "pause", "Coffee break");
   await setStatus(page, "Netzwerk", "error", "Checking the connection");
-  await page.waitForTimeout(6000); // let the bots walk to their spots
+  await page.waitForTimeout(4500); // let the bots walk to their spots
 }
 
-for (const [name, viewport, theme] of [
-  ["desktop-day", { width: 1280, height: 900 }, "day"],
-  ["desktop-night", { width: 1280, height: 900 }, "night"],
-  ["mobile-day", { width: 390, height: 844 }, "day"],
+for (const [name, viewport, theme, focusBot] of [
+  ["desktop-day", { width: 1280, height: 900 }, "day", "Entwicklung"],
+  ["desktop-night", { width: 1280, height: 900 }, "night", "Jarvis"],
+  ["mobile-day", { width: 390, height: 844 }, "day", "Entwicklung"],
 ]) {
-  const page = await open(viewport, theme);
+  const page = await open(viewport, theme, 2);
   if (name === "mobile-day") await page.click("#demo-panel summary"); // collapsed by default on phones
   await scenario(page);
   if (name === "mobile-day") await page.click("#demo-panel summary");
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  if (focusBot) {
+    await page.evaluate((id) => {
+      const pill = document.querySelector(`.bot-pill[data-bot="${id}"]`);
+      if (pill) pill.click();
+    }, focusBot);
+    await page.waitForTimeout(900);
+  }
   await page.screenshot({ path: `${outDir}/${name}.png` });
   console.log("wrote", `${outDir}/${name}.png`);
+  await page.close();
+}
+
+// OpenGraph preview (1200x630 at 1x)
+{
+  const page = await open({ width: 1200, height: 630 }, "day", 1);
+  await scenario(page);
+  await page.evaluate(() => {
+    const pill = document.querySelector('.bot-pill[data-bot="Entwicklung"]');
+    if (pill) pill.click();
+  });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${outDir}/og-preview.png` });
+  console.log("wrote", `${outDir}/og-preview.png`);
   await page.close();
 }
 await browser.close();

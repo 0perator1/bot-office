@@ -20,6 +20,7 @@ export interface BotRuntime {
   handoff: boolean;
   leisureId: string | null;
   leisureUntil: number;
+  stateChangedAt: number;
 }
 
 function matte(color: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
@@ -211,6 +212,7 @@ export function createBots(scene: THREE.Scene): Map<BotId, BotRuntime> {
       handoff: false,
       leisureId: null,
       leisureUntil: 0,
+      stateChangedAt: Date.now(),
     });
   }
   return map;
@@ -229,11 +231,17 @@ export function applyBotStatus(
   state: VisualState,
   text: string,
   _scene: THREE.Scene,
-  opts: { handoff?: boolean } = {},
+  opts: { handoff?: boolean; changedAt?: number } = {},
 ) {
   const prev = bot.state;
+  const prevText = bot.text;
   bot.state = state;
   bot.text = text;
+  if (opts.changedAt && opts.changedAt > 0) {
+    bot.stateChangedAt = opts.changedAt;
+  } else if (prev !== state || prevText !== text) {
+    bot.stateChangedAt = Date.now();
+  }
   statusListener?.(bot, state, text);
   bot.handoff = !!opts.handoff;
 

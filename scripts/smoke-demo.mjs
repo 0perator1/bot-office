@@ -205,6 +205,51 @@ for (const vp of viewports) {
   );
   check(vp.name, /^\d{2}:\d{2}:\d{2}$/.test(feed.firstTime || ""), `feed time: ${feed.firstTime}`);
 
+  // Daily timeline panel + H shortcut
+  if (vp.name === "mobile") await page.click("#timeline summary");
+  const tl = await page.evaluate(() => ({
+    rows: document.querySelectorAll("#timeline-list .timeline-row").length,
+    segs: document.querySelectorAll("#timeline-list .timeline-seg").length,
+    open: document.getElementById("timeline").open,
+  }));
+  check(vp.name, tl.rows >= 8 && tl.segs >= tl.rows, `timeline: ${JSON.stringify(tl)}`);
+  await page.keyboard.press("h");
+  const tlAfterH = await page.$eval("#timeline", (d) => d.open);
+  check(vp.name, tlAfterH !== tl.open, `H shortcut did not toggle timeline (${tl.open} -> ${tlAfterH})`);
+  await page.keyboard.press("h");
+
+  // Bot detail card: open via pill click, verify content, close via Escape & X button
+  const firstPill = page.locator(".bot-pill").first();
+  await firstPill.click();
+  await page.waitForTimeout(500);
+  const detail = await page.evaluate(() => ({
+    hidden: document.getElementById("bot-detail").classList.contains("hidden"),
+    roleAttr: document.getElementById("bot-detail").getAttribute("role"),
+    name: document.getElementById("bot-detail-name").textContent.trim(),
+    dept: document.getElementById("bot-detail-role").textContent.trim(),
+    state: document.getElementById("bot-detail-state").textContent.trim(),
+    segs: document.querySelectorAll("#bot-detail-track .timeline-seg").length,
+  }));
+  check(
+    vp.name,
+    !detail.hidden &&
+      detail.roleAttr === "dialog" &&
+      detail.name.length > 0 &&
+      detail.dept.length > 0 &&
+      detail.segs >= 1,
+    `bot detail open: ${JSON.stringify(detail)}`,
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(250);
+  const closedEsc = await page.$eval("#bot-detail", (el) => el.classList.contains("hidden"));
+  check(vp.name, closedEsc, "Escape did not close bot detail card");
+  await firstPill.click();
+  await page.waitForTimeout(250);
+  await page.click("#btn-bot-detail-close");
+  await page.waitForTimeout(250);
+  const closedBtn = await page.$eval("#bot-detail", (el) => el.classList.contains("hidden"));
+  check(vp.name, closedBtn, "Close button did not close bot detail card");
+
   // Day/night
   const before = await page.getAttribute("body", "data-daylight");
   await page.click("#btn-theme");
@@ -312,6 +357,36 @@ for (const [bname, bt] of [
       }
       check(`${label} (${rm})`, res.visible >= 1, `no speech bubble visible inside the scene within 8 s`);
       check(`${label} (${rm})`, res.pills >= 5, `only ${res.pills} name pills inside the scene`);
+      // Open bot detail card and verify camera pan respects prefers-reduced-motion
+      await page.evaluate(() => {
+        const pill = document.querySelector(".bot-pill");
+        if (pill) pill.click();
+      });
+      await page.waitForTimeout(450);
+      const dm = await page.evaluate(() => ({
+        open: !document.getElementById("bot-detail").classList.contains("hidden"),
+        segs: document.querySelectorAll("#bot-detail-track .timeline-seg").length,
+        tlRows: document.querySelectorAll("#timeline-list .timeline-row").length,
+        zoom: window.__botOffice?.office?.camera?.zoom ?? 1,
+      }));
+      check(
+        `${label} (${rm})`,
+        dm.open && dm.segs >= 1 && dm.tlRows >= 8,
+        `detail/timeline: ${JSON.stringify(dm)}`,
+      );
+      if (rm === "reduce") {
+        check(
+          `${label} (${rm})`,
+          Math.abs(dm.zoom - 1) < 0.01,
+          `camera zoomed under reduced motion: ${dm.zoom}`,
+        );
+      } else {
+        check(`${label} (${rm})`, dm.zoom > 1.05, `camera did not zoom in: ${dm.zoom}`);
+      }
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(200);
+      const dmClosed = await page.$eval("#bot-detail", (el) => el.classList.contains("hidden"));
+      check(`${label} (${rm})`, dmClosed, "detail card did not close on Escape");
       if (outDir && rm === "reduce") await page.screenshot({ path: `${outDir}/${label}.png` });
       console.log(`${label} (${rm}):`, res);
       await ctx.close();

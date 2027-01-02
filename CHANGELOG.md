@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 1.9.0 — 2027-01-02
+
+- **Bot detail card with camera focus:** clicking any bot in the 3D office, its name pill, or a row in the daily timeline opens an accessible detail card (`role="dialog"`) showing the bot's name, role, current status with colored dot, time since the last change, today's timeline bar, and the bot's recent activity. The orthographic camera smoothly glides and zooms toward the bot's current spot (disabled under `prefers-reduced-motion`). Closes with `Escape`, the close button, or clicking outside on the floor.
+- **Per-bot daily timeline:** added a compact 24-hour status bar per bot (browser timezone, automatic reset at local midnight) both inside the detail card and as a collapsible **Daily timeline** panel next to **Recent activity** (shortcut `H`). Live mode hydrates from a compact 24h status history stored in the `OfficeState` Durable Object; demo mode simulates a plausible day.
+- **Keyboard shortcuts & smoke checks:** added `H` for the daily timeline and `Escape` to close the detail card, updated the `?` help overlay, and expanded `smoke:demo` across Chromium and WebKit (desktop + mobile, with and without reduced motion).
+- **Dependency updates:** updated `vite` (`8.4.6`), `three` and `@types/three` (`0.188.0`), `globals` (`17.15.1`), `typescript-eslint` (`8.77.0`), and `@cloudflare/workers-types` (`5.20261223.1`). `typescript` stays on `6.0.3`.
+
 ## 1.8.0 — 2026-12-19
 
 - **Keyboard shortcuts:** single-key controls for day/night lighting (`T`), language EN/DE (`L`), simulation (`S`), recent activity (`A`), demo controls (`D` in demo mode), and an accessible shortcut help overlay (`?`, closed with `Escape`). Shortcuts are ignored while typing in inputs or when modifier keys are held.
@@ -78,20 +85,3 @@ All notable changes to this project are documented in this file.
 - Unit tests with Vitest for status parsing and roster aliases. CI now runs `npm test` after the typecheck and before both production builds.
 - Shared `parseStatusUpdate` helper used by the Worker and the Durable Object: validates `agent`/`state`, caps status text at 120 characters, and stores `done` as `idle`.
 - Accessibility: ARIA live regions and alerts, a labelled office canvas, `:focus-visible` outlines, iOS safe-area insets, and `prefers-reduced-motion` in CSS and the 3D scene.
-- Dependabot weekly updates for npm and GitHub Actions (`.github/dependabot.yml`).
-- README status badges for CI, the live demo, the license, and the latest release.
-
-## 1.1.0 — 2026-12-07
-
-- TypeScript typecheck is clean: added `@types/node` and a Node-specific tsconfig for `vite.config.ts`. `npx tsc --noEmit` succeeds; `npm run typecheck` also checks the Vite config.
-- GitHub Pages workflow uses current action majors that run on Node 24 (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`).
-- New CI workflow (`.github/workflows/ci.yml`) runs the typecheck and both production builds on pushes and pull requests.
-
-## 1.0.0 — 2026-12-07
-
-Initial public release.
-
-- Isometric Three.js office with ten specialized desks and status bubbles.
-- Live status updates through a Cloudflare Worker and Durable Object.
-- Static demo mode (`npm run build:demo`) with simulated bot activity — no Worker, password or login.
-- GitHub Pages demo at https://0perator1.github.io/bot-office/.

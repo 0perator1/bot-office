@@ -1,63 +1,75 @@
+import { t, type MessageKey } from "../i18n";
+import { findMember } from "../team";
 import { createActivityLog, formatActivityTime, statusDotClass, type ActivityEntry } from "./activity";
-import { stateLabel } from "./bubble";
-import { TEAM } from "../../shared/roster";
-import { getLocale } from "../i18n";
 
 export interface ActivityFeed {
-  record: (botId: string, state: string, text: string) => void;
-  /** Re-render all rows (after a language change). */
-  rerender: () => void;
+  record(botId: string, state: string, text: string, at?: number): void;
+  forBot(botId: string, limit?: number): ActivityEntry[];
+  rerender(): void;
+  clear(): void;
 }
 
-function rowText(e: ActivityEntry): string {
-  return e.text || stateLabel(e.state);
+function botLabel(botId: string): string {
+  return findMember(botId)?.label ?? botId;
 }
 
-function buildRow(e: ActivityEntry): HTMLLIElement {
+export function stateLabel(state: string): string {
+  const key = `state.${state}` as MessageKey;
+  const known: Record<string, MessageKey> = {
+    working: "state.working",
+    waiting: "state.waiting",
+    error: "state.error",
+    pause: "state.pause",
+    idle: "state.idle",
+    done: "state.done",
+  };
+  return t(known[state] ?? key);
+}
+
+function renderEntry(e: ActivityEntry): HTMLLIElement {
   const li = document.createElement("li");
-  li.dataset.id = String(e.id);
   const time = document.createElement("time");
-  time.dateTime = new Date(e.ts).toISOString();
-  time.textContent = formatActivityTime(e.ts, getLocale());
-  const who = document.createElement("span");
-  who.className = "act-bot";
+  time.dateTime = new Date(e.at).toISOString();
+  time.textContent = formatActivityTime(e.at);
+  const bot = document.createElement("span");
+  bot.className = "act-bot";
   const dot = document.createElement("span");
   dot.className = statusDotClass(e.state);
   dot.setAttribute("aria-hidden", "true");
-  dot.dataset.state = e.state;
-  const name = document.createElement("span");
-  name.textContent = TEAM.find((m) => m.id === e.botId)?.label ?? e.botId;
-  // Status as text for screen readers (the dot itself is decorative).
-  const sr = document.createElement("span");
-  sr.className = "sr-only act-state";
-  sr.textContent = stateLabel(e.state);
-  who.appendChild(dot);
-  who.appendChild(sr);
-  who.appendChild(name);
-  const text = document.createElement("span");
-  text.className = "act-text";
-  text.textContent = rowText(e);
-  text.title = rowText(e);
+  const srState = document.createElement("span");
+  srState.className = "sr-only";
+  srState.textContent = `${stateLabel(e.state)} `;
+  bot.appendChild(dot);
+  bot.appendChild(srState);
+  bot.appendChild(document.createTextNode(botLabel(e.botId)));
+  const txt = document.createElement("span");
+  txt.className = "act-text";
+  txt.textContent = e.text || stateLabel(e.state);
   li.appendChild(time);
-  li.appendChild(who);
-  li.appendChild(text);
+  li.appendChild(bot);
+  li.appendChild(txt);
   return li;
 }
 
-/** Renders the activity list into `list`; new rows are prepended so screen readers announce only additions. */
+/** DOM binding for the recent-activity list. */
 export function createActivityFeed(list: HTMLElement): ActivityFeed {
   const log = createActivityLog();
-  const rebuild = () => {
-    while (list.firstChild) list.removeChild(list.firstChild);
-    for (const e of log.entries()) list.appendChild(buildRow(e));
-  };
+
+  function render() {
+    list.replaceChildren(...log.entries().map(renderEntry));
+  }
+
   return {
-    record(botId, state, text) {
-      const entry = log.record(botId, state, text);
-      if (!entry) return;
-      list.insertBefore(buildRow(entry), list.firstChild);
-      while (list.children.length > log.entries().length) list.lastElementChild?.remove();
+    record(botId, state, text, at) {
+      if (log.record(botId, state, text, at)) render();
     },
-    rerender: rebuild,
+    forBot(botId, limit = 5) {
+      return log.forBot(botId, limit);
+    },
+    rerender: render,
+    clear() {
+      log.clear();
+      render();
+    },
   };
 }

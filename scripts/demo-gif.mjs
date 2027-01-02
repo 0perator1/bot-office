@@ -9,7 +9,7 @@ import { chromium } from "playwright";
 const url = process.argv[2] || "http://127.0.0.1:4173/bot-office/";
 const out = process.argv[3] || "docs/demo.gif";
 const width = Number(process.argv[4] || 1200);
-const DURATION_MS = 8000;
+const DURATION_MS = 9500;
 
 const browser = await chromium.launch({
   args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -49,6 +49,11 @@ for (const [at, agent, state, text] of script) {
   await page.waitForTimeout(Math.max(0, at - (Date.now() - start)));
   await setStatus(agent, state, text);
 }
+await page.waitForTimeout(Math.max(0, 7200 - (Date.now() - start)));
+await page.evaluate(() => {
+  const pill = document.querySelector('.bot-pill[data-bot="Entwicklung"]');
+  if (pill) pill.click();
+});
 await page.waitForTimeout(Math.max(0, DURATION_MS - (Date.now() - start)));
 await cdp.send("Page.stopScreencast");
 await browser.close();

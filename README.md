@@ -13,11 +13,13 @@
 
 The demo is a static build with simulated bot activity only (no backend, no login, no real data). Use the **demo controls** panel next to the scene to pick a bot, set its status and a short text, and pause or restart the auto-demo. The buttons in the scene switch between day and night and between English (default) and German (`EN`/`DE`); the choice is remembered in the browser.
 
-The **Recent activity** list next to the scene shows the last status changes (time, bot, status, text) and updates live.
+Click any bot in the 3D office, its name pill, or a row in the **Daily timeline** to open a **detail card** with its role, current status, time since the last change, today's timeline bar, and recent activity while the camera gently focuses on the bot (respects `prefers-reduced-motion`).
+
+The **Recent activity** list and collapsible **Daily timeline** next to the scene show live status changes and each bot's day at a glance (browser timezone, reset at local midnight).
 
 **Shareable links:** `?lang=en|de` and `?theme=day|night` override the saved choice (and the time of day) on load, e.g. [`/bot-office/?lang=de&theme=night`](https://0perator1.github.io/bot-office/?lang=de&theme=night). The address bar follows the toggles; other parameters such as `simulate=1` are kept, and invalid values are ignored.
 
-**Keyboard shortcuts:** press `T` (day/night), `L` (EN/DE), `S` (simulation), `A` (recent activity), `D` (demo controls in demo mode), or `?` to open the shortcut help overlay (`Esc` closes it).
+**Keyboard shortcuts:** press `T` (day/night), `L` (EN/DE), `S` (simulation), `A` (recent activity), `H` (daily timeline), `D` (demo controls in demo mode), or `?` to open the shortcut help overlay (`Esc` closes dialogs and the detail card).
 
 | Night mode | Mobile (390×844) |
 | --- | --- |

@@ -42,6 +42,7 @@ describe("resolveShortcut", () => {
     expect(resolveShortcut({ key: "l" }, base)).toBe("toggle-lang");
     expect(resolveShortcut({ key: "s" }, base)).toBe("toggle-sim");
     expect(resolveShortcut({ key: "a" }, base)).toBe("toggle-activity");
+    expect(resolveShortcut({ key: "h" }, base)).toBe("toggle-timeline");
     expect(resolveShortcut({ key: "d" }, base)).toBe("toggle-demo");
     expect(resolveShortcut({ key: "?" }, base)).toBe("toggle-help");
   });
@@ -66,6 +67,12 @@ describe("resolveShortcut", () => {
   it("handles Escape and blocks background shortcuts while help modal is open", () => {
     expect(resolveShortcut({ key: "Escape" }, { helpOpen: false, demoAvailable: true })).toBeNull();
     expect(resolveShortcut({ key: "Escape" }, { helpOpen: true, demoAvailable: true })).toBe("close-help");
+    expect(
+      resolveShortcut({ key: "Escape" }, { helpOpen: false, demoAvailable: true, detailOpen: true }),
+    ).toBe("close-detail");
+    expect(
+      resolveShortcut({ key: "Escape" }, { helpOpen: true, demoAvailable: true, detailOpen: true }),
+    ).toBe("close-help");
     expect(resolveShortcut({ key: "?" }, { helpOpen: true, demoAvailable: true })).toBe("toggle-help");
     expect(resolveShortcut({ key: "t" }, { helpOpen: true, demoAvailable: true })).toBeNull();
     expect(resolveShortcut({ key: "s" }, { helpOpen: true, demoAvailable: true })).toBeNull();

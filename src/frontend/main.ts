@@ -14,8 +14,25 @@ import { DAYLIGHT_STORAGE_KEY, resolveDaylight, toggleDaylight, type DaylightMod
 import { createDemoOverrides } from "./office/demoControls";
 import { initDemoPanel, type DemoPanelApi } from "./office/demoPanel";
 import { bubbleFallback, formatTooltip, pickBubbleIds as pickBubbleIdsFrom } from "./office/bubble";
-import { getLocale, initLang, onLangChange, setLang, t, toggleLang, getLang } from "./i18n";
-import { createActivityFeed } from "./office/activityFeed";
+import {
+  getLocale,
+  initLang,
+  onLangChange,
+  setLang,
+  t,
+  toggleLang,
+  getLang,
+  translateDepartment,
+} from "./i18n";
+import { createActivityFeed, stateLabel } from "./office/activityFeed";
+import { formatActivityTime, statusDotClass } from "./office/activity";
+import { createTimelineStore, formatRelativeTime } from "./office/timeline";
+import {
+  createTimelinePanel,
+  formatTimelineSummary,
+  renderTimelineTrack,
+  type TimelinePanelApi,
+} from "./office/timelineView";
 import { parseUrlState, syncUrl } from "./urlState";
 import { bindShortcuts } from "./shortcuts";
 import { createSimulator } from "./office/simulate";
@@ -43,14 +60,40 @@ const btnHelp = document.getElementById("btn-help") as HTMLButtonElement;
 const shortcutsModal = document.getElementById("shortcuts-modal") as HTMLDivElement;
 const btnShortcutsClose = document.getElementById("btn-shortcuts-close") as HTMLButtonElement;
 const activityDetails = document.getElementById("activity") as HTMLDetailsElement;
+const timelineDetails = document.getElementById("timeline") as HTMLDetailsElement;
+const timelineList = document.getElementById("timeline-list")!;
 const demoPanelDetails = document.getElementById("demo-panel") as HTMLDetailsElement;
+const botDetailEl = document.getElementById("bot-detail") as HTMLElement;
+const botDetailName = document.getElementById("bot-detail-name")!;
+const botDetailRole = document.getElementById("bot-detail-role")!;
+const botDetailDot = document.getElementById("bot-detail-dot")!;
+const botDetailState = document.getElementById("bot-detail-state")!;
+const botDetailSince = document.getElementById("bot-detail-since")!;
+const botDetailText = document.getElementById("bot-detail-text")!;
+const botDetailTrack = document.getElementById("bot-detail-track")!;
+const botDetailSummary = document.getElementById("bot-detail-timeline-summary")!;
+const botDetailActivity = document.getElementById("bot-detail-activity")!;
+const btnBotDetailClose = document.getElementById("btn-bot-detail-close") as HTMLButtonElement;
+
 const urlState = parseUrlState(location.search);
 initLang(urlState.lang);
 const activityFeed = createActivityFeed(document.getElementById("activity-list")!);
-onBotStatus((bot, state, text) => activityFeed.record(bot.id, state, text));
-// Mobile: activity list starts collapsed below the scene.
-if (window.matchMedia("(max-width: 900px)").matches)
-  document.getElementById("activity")?.removeAttribute("open");
+const timelineStore = createTimelineStore();
+let timelinePanel: TimelinePanelApi | null = null;
+let selectedBotId: BotId | null = null;
+let lastFocusBeforeDetail: HTMLElement | null = null;
+
+onBotStatus((bot, state, text) => {
+  activityFeed.record(bot.id, state, text);
+  timelineStore.record(bot.id, state);
+  if (selectedBotId === bot.id) renderBotDetail();
+  timelinePanel?.render(Date.now(), selectedBotId);
+});
+// Mobile: activity list and daily timeline start collapsed below the scene.
+if (window.matchMedia("(max-width: 900px)").matches) {
+  activityDetails?.removeAttribute("open");
+  timelineDetails?.removeAttribute("open");
+}
 const simBadge = document.getElementById("sim-badge")!;
 const tooltip = document.getElementById("tooltip")!;
 const canvas = document.getElementById("office") as HTMLCanvasElement;
@@ -138,6 +181,83 @@ function icoSvg(state: string): string {
   return ICO_SVG[state] ?? ICO_SVG.idle;
 }
 
+function renderBotDetail() {
+  if (!bots || !selectedBotId) return;
+  const bot = bots.get(selectedBotId);
+  if (!bot) return;
+  const now = Date.now();
+  botDetailName.textContent = bot.member.label;
+  botDetailRole.textContent = translateDepartment(bot.member.department);
+  botDetailDot.className = statusDotClass(bot.state);
+  botDetailState.textContent = stateLabel(bot.state);
+  botDetailSince.textContent = t("detail.since", {
+    time: formatRelativeTime(bot.stateChangedAt, now, getLang()),
+  });
+  botDetailText.textContent = bot.text || "";
+
+  renderTimelineTrack(botDetailTrack, timelineStore.getSegments(bot.id, now));
+  botDetailSummary.textContent = formatTimelineSummary(timelineStore, bot.id, now);
+
+  const items = activityFeed.forBot(bot.id, 5).map((e) => {
+    const li = document.createElement("li");
+    const time = document.createElement("time");
+    time.dateTime = new Date(e.at).toISOString();
+    time.textContent = formatActivityTime(e.at);
+    const dot = document.createElement("span");
+    dot.className = statusDotClass(e.state);
+    dot.setAttribute("aria-hidden", "true");
+    const txt = document.createElement("span");
+    txt.className = "act-text";
+    txt.textContent = e.text || stateLabel(e.state);
+    li.appendChild(time);
+    li.appendChild(dot);
+    li.appendChild(txt);
+    return li;
+  });
+  botDetailActivity.replaceChildren(...items);
+}
+
+function syncPillSelection() {
+  for (const [id, el] of overlayEls) {
+    const pill = el.querySelector(".bot-pill") as HTMLButtonElement | null;
+    if (!pill) continue;
+    const isSel = selectedBotId === id;
+    pill.classList.toggle("selected", isSel);
+    pill.setAttribute("aria-pressed", String(isSel));
+  }
+}
+
+function openBotDetail(botId: BotId, trigger?: HTMLElement | null) {
+  if (!bots || !office) return;
+  const bot = bots.get(botId);
+  if (!bot) return;
+  if (!selectedBotId) {
+    lastFocusBeforeDetail =
+      trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+  }
+  selectedBotId = botId;
+  tooltip.classList.add("hidden");
+  renderBotDetail();
+  botDetailEl.classList.remove("hidden");
+  syncPillSelection();
+  timelinePanel?.render(Date.now(), selectedBotId);
+  office.focusOn({ x: bot.group.position.x, z: bot.group.position.z });
+  btnBotDetailClose.focus();
+}
+
+function closeBotDetail(restoreFocus = true) {
+  if (!selectedBotId) return;
+  selectedBotId = null;
+  botDetailEl.classList.add("hidden");
+  syncPillSelection();
+  timelinePanel?.render(Date.now(), null);
+  office?.focusOn(null);
+  if (restoreFocus && lastFocusBeforeDetail && lastFocusBeforeDetail.isConnected) {
+    lastFocusBeforeDetail.focus();
+  }
+  lastFocusBeforeDetail = null;
+}
+
 function ensureOverlays() {
   if (!bots) return;
   for (const bot of bots.values()) {
@@ -147,11 +267,19 @@ function ensureOverlays() {
       el.className = "bot-overlay";
       el.innerHTML = `
         <div class="bot-bubble hidden"></div>
-        <div class="bot-pill"><span class="ico ok" aria-hidden="true"></span><span class="name"></span></div>
+        <button type="button" class="bot-pill" aria-pressed="false"><span class="ico ok" aria-hidden="true"></span><span class="name"></span></button>
         <div class="bot-stem"></div>`;
+      const pill = el.querySelector(".bot-pill") as HTMLButtonElement;
+      pill.dataset.bot = bot.id;
+      pill.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openBotDetail(bot.id, pill);
+      });
       overlaysRoot.appendChild(el);
       overlayEls.set(bot.id, el);
     }
+    const pill = el.querySelector(".bot-pill") as HTMLButtonElement;
+    pill.setAttribute("aria-label", t("detail.openBot", { name: bot.member.label }));
     (el.querySelector(".name") as HTMLElement).textContent = bot.member.label;
   }
 }
@@ -393,6 +521,7 @@ function applySnapshot(data: {
     updatedAt: number | null;
   };
   feed: { quietWarning: boolean; feedOk: boolean };
+  history?: Array<{ agent: string; state: string; at: number }>;
   serverTime: number;
 }) {
   if (!bots || !office) return;
@@ -421,7 +550,10 @@ function applySnapshot(data: {
       const allowed: VisualState[] = ["working", "waiting", "error", "done", "idle", "pause"];
       const state = (allowed.includes(remote.state as VisualState) ? remote.state : "idle") as VisualState;
       const handoff = /übergabe|handoff|leitung/i.test(remote.text || "");
-      applyBotStatus(bot, state, remote.text || "", office.scene, { handoff });
+      applyBotStatus(bot, state, remote.text || "", office.scene, {
+        handoff,
+        changedAt: remote.updatedAt,
+      });
     }
   }
 
@@ -476,6 +608,15 @@ function applySnapshot(data: {
     office.setUsageTexture(u.remainingPercent);
   }
 
+  if (data.history && data.history.length > 0) {
+    timelineStore.hydrate(
+      data.history.map((h) => ({ botId: h.agent, state: h.state, at: h.at })),
+      data.serverTime,
+    );
+  }
+  timelinePanel?.render(data.serverTime, selectedBotId);
+  if (selectedBotId) renderBotDetail();
+
   office.setDashboard({
     remainingPercent: u.remainingPercent,
     remainingLabel: u.remainingLabel,
@@ -509,6 +650,16 @@ function startOffice() {
   bots = createBots(office.scene);
   setLeisureSpots(office.amenities.leisureSpots);
   (window as unknown as { __botOffice: unknown }).__botOffice = { office, bots };
+  if (DEMO) {
+    timelineStore.seedDemo(
+      TEAM.map((m) => m.id),
+      Date.now(),
+    );
+  }
+  timelinePanel = createTimelinePanel(timelineList, timelineStore, (botId, trigger) =>
+    openBotDetail(botId, trigger),
+  );
+  timelinePanel.render(Date.now(), selectedBotId);
   ensureOverlays();
   sim = createSimulator(bots, office.scene, (active) => {
     simBadge.classList.toggle("hidden", !active);
@@ -523,29 +674,41 @@ function startOffice() {
     requestAnimationFrame(() => office?.resize());
   });
 
-  canvas.addEventListener("pointermove", (ev) => {
-    if (!office || !bots) return;
+  function pickBotAt(clientX: number, clientY: number): BotRuntime | null {
+    if (!office || !bots) return null;
     const rect = canvas.getBoundingClientRect();
-    pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, office.camera);
-    let hit: BotRuntime | null = null;
     for (const bot of bots.values()) {
       const objs: THREE.Object3D[] = [];
       bot.group.traverse((o) => objs.push(o));
-      if (raycaster.intersectObjects(objs, false).length) {
-        hit = bot;
-        break;
-      }
+      if (raycaster.intersectObjects(objs, false).length) return bot;
     }
+    return null;
+  }
+
+  canvas.addEventListener("pointermove", (ev) => {
+    const hit = pickBotAt(ev.clientX, ev.clientY);
+    canvas.style.cursor = hit ? "pointer" : "";
     if (hit) {
+      const rect = canvas.getBoundingClientRect();
       tooltip.classList.remove("hidden");
-      tooltip.textContent = formatTooltip(hit.member, bots.get(hit.member.id));
+      tooltip.textContent = formatTooltip(hit.member, bots?.get(hit.member.id));
       tooltip.style.left = `${ev.clientX - rect.left}px`;
       tooltip.style.top = `${ev.clientY - rect.top}px`;
     } else tooltip.classList.add("hidden");
   });
-  canvas.addEventListener("pointerleave", () => tooltip.classList.add("hidden"));
+  canvas.addEventListener("pointerleave", () => {
+    canvas.style.cursor = "";
+    tooltip.classList.add("hidden");
+  });
+  canvas.addEventListener("click", (ev) => {
+    const hit = pickBotAt(ev.clientX, ev.clientY);
+    if (hit) openBotDetail(hit.id, canvas);
+    else closeBotDetail(false);
+  });
+  btnBotDetailClose.addEventListener("click", () => closeBotDetail(true));
 
   let daylight: DaylightMode = resolveDaylight(urlState.theme ?? safeStorage("get"), new Date().getHours());
   const applyDaylight = () => {
@@ -561,6 +724,9 @@ function startOffice() {
   });
   onLangChange(() => {
     activityFeed.rerender();
+    ensureOverlays();
+    timelinePanel?.render(Date.now(), selectedBotId);
+    if (selectedBotId) renderBotDetail();
     office?.refreshLabels();
     applyDaylight();
     btnSim.textContent = sim?.active ? t("sim.stop") : t("sim.start");
@@ -606,14 +772,17 @@ function startOffice() {
     isEnabled: () => !appEl.classList.contains("hidden"),
     isHelpOpen,
     isDemoAvailable: () => DEMO && !demoPanelDetails.hidden,
+    isDetailOpen: () => selectedBotId !== null,
     onAction: (action) => {
       if (action === "toggle-theme") btnTheme.click();
       else if (action === "toggle-lang") btnLang.click();
       else if (action === "toggle-sim") btnSim.click();
       else if (action === "toggle-activity") activityDetails.open = !activityDetails.open;
+      else if (action === "toggle-timeline") timelineDetails.open = !timelineDetails.open;
       else if (action === "toggle-demo") demoPanelDetails.open = !demoPanelDetails.open;
       else if (action === "toggle-help") setHelpOpen(!isHelpOpen());
       else if (action === "close-help") setHelpOpen(false);
+      else if (action === "close-detail") closeBotDetail(true);
     },
   });
   if (DEMO) {
@@ -635,6 +804,10 @@ function startOffice() {
       sim?.tick(now);
       updateIdleLeisure(bots, now);
       for (const bot of bots.values()) updateBotMotion(bot, dt);
+      if (selectedBotId) {
+        const focused = bots.get(selectedBotId);
+        if (focused) office.focusOn({ x: focused.group.position.x, z: focused.group.position.z });
+      }
       office.tick(dt, now);
       updateResearchScreens(office.researchScreens, now / 1000);
       blinkServers(office.serverLights, now / 1000);

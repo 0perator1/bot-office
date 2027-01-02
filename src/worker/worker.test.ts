@@ -238,4 +238,39 @@ describe("OfficeState staleness", () => {
     const { office } = makeEnv();
     expect((await office.fetch(new Request("https://do/unknown"))).status).toBe(404);
   });
+
+  it("records compact 24h status history, deduplicates identical states, and prunes old entries", async () => {
+    const { env, office } = makeEnv();
+    await call(
+      env,
+      "/api/status",
+      post("/api/status", { agent: "Entwicklung", state: "working", text: "Build" }, bearer),
+    );
+    await call(
+      env,
+      "/api/status",
+      post("/api/status", { agent: "Entwicklung", state: "working", text: "Still building" }, bearer),
+    );
+    vi.setSystemTime(new Date("2026-01-01T13:00:00Z"));
+    await call(
+      env,
+      "/api/status",
+      post("/api/status", { agent: "Entwicklung", state: "pause", text: "Coffee" }, bearer),
+    );
+
+    const snap1 = (await (await office.fetch(new Request("https://do/snapshot"))).json()) as {
+      history?: Array<{ agent: string; state: string; at: number }>;
+    };
+    expect(snap1.history?.map((h) => [h.agent, h.state])).toEqual([
+      ["Entwicklung", "working"],
+      ["Entwicklung", "pause"],
+    ]);
+
+    // Advance more than 24h after first event: only the newer event survives
+    vi.setSystemTime(new Date("2026-01-02T12:30:00Z"));
+    const snap2 = (await (await office.fetch(new Request("https://do/snapshot"))).json()) as {
+      history?: Array<{ agent: string; state: string; at: number }>;
+    };
+    expect(snap2.history?.map((h) => [h.agent, h.state])).toEqual([["Entwicklung", "pause"]]);
+  });
 });

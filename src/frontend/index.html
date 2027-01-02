@@ -72,7 +72,7 @@
             aria-label="Isometric 3D office showing the current status of the bots"
             data-i18n-attr="aria-label:canvas.label"
           ></canvas>
-          <div id="overlays" class="overlays" aria-hidden="true"></div>
+          <div id="overlays" class="overlays"></div>
           <div id="sim-badge" class="sim-badge hidden" data-i18n="sim.badge">Simulation</div>
           <div class="stage-controls">
             <span class="controls-spacer"></span>
@@ -111,6 +111,50 @@
             </button>
             <button id="btn-simulate" type="button" class="btn-sim">Simulate</button>
           </div>
+          <section
+            id="bot-detail"
+            class="bot-detail hidden"
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby="bot-detail-name"
+          >
+            <div class="bot-detail-head">
+              <div class="bot-detail-ident">
+                <h2 id="bot-detail-name" class="bot-detail-name"></h2>
+                <span id="bot-detail-role" class="bot-detail-role"></span>
+              </div>
+              <button
+                id="btn-bot-detail-close"
+                type="button"
+                class="shortcuts-close"
+                aria-label="Close bot details"
+                data-i18n-attr="aria-label:detail.close"
+              >
+                &times;
+              </button>
+            </div>
+            <div class="bot-detail-status">
+              <span id="bot-detail-dot" class="status-dot status-idle" aria-hidden="true"></span>
+              <span id="bot-detail-state" class="bot-detail-state"></span>
+              <span id="bot-detail-since" class="bot-detail-since"></span>
+            </div>
+            <p id="bot-detail-text" class="bot-detail-text"></p>
+            <div class="bot-detail-section">
+              <div class="bot-detail-label" data-i18n="detail.timeline">Today's timeline</div>
+              <div id="bot-detail-track" class="timeline-track timeline-track-lg" aria-hidden="true"></div>
+              <div class="timeline-hours" aria-hidden="true">
+                <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+              </div>
+              <div id="bot-detail-timeline-summary" class="bot-detail-summary"></div>
+            </div>
+            <div class="bot-detail-section">
+              <div class="bot-detail-label" data-i18n="detail.activity">Recent activity</div>
+              <ol id="bot-detail-activity" class="activity-list bot-detail-activity"></ol>
+              <p id="bot-detail-empty" class="activity-empty" data-i18n="detail.noActivity">
+                No activity yet
+              </p>
+            </div>
+          </section>
           <div id="tooltip" class="tooltip hidden"></div>
         </main>
 
@@ -124,6 +168,34 @@
             <summary id="activity-title" data-i18n="activity.title">Recent activity</summary>
             <ol id="activity-list" class="activity-list" aria-live="polite" aria-relevant="additions"></ol>
             <p id="activity-empty" class="activity-empty" data-i18n="activity.empty">No activity yet</p>
+          </details>
+          <details id="timeline" class="timeline-card" open>
+            <summary id="timeline-title" data-i18n="timeline.title">Daily timeline</summary>
+            <div class="timeline-scale" aria-hidden="true">
+              <span class="timeline-scale-spacer"></span>
+              <div class="timeline-hours">
+                <span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+              </div>
+            </div>
+            <ul id="timeline-list" class="timeline-list"></ul>
+            <div class="timeline-legend" aria-hidden="true">
+              <span
+                ><i class="status-dot status-working"></i
+                ><span data-i18n="timeline.legendWorking">Working</span></span
+              >
+              <span
+                ><i class="status-dot status-waiting"></i
+                ><span data-i18n="timeline.legendWaiting">Waiting</span></span
+              >
+              <span
+                ><i class="status-dot status-pause"></i
+                ><span data-i18n="timeline.legendPause">Break</span></span
+              >
+              <span
+                ><i class="status-dot status-error"></i
+                ><span data-i18n="timeline.legendError">Error</span></span
+              >
+            </div>
           </details>
           <details id="demo-panel" class="demo-panel" hidden>
             <summary data-i18n="demo.summary">Try the demo controls</summary>
@@ -196,6 +268,10 @@
             <dt><kbd>A</kbd></dt>
             <dd data-i18n="shortcuts.activity">Toggle recent activity</dd>
           </div>
+          <div class="shortcut-row">
+            <dt><kbd>H</kbd></dt>
+            <dd data-i18n="shortcuts.timeline">Toggle daily timeline</dd>
+          </div>
           <div class="shortcut-row demo-only-shortcut">
             <dt><kbd>D</kbd></dt>
             <dd data-i18n="shortcuts.demo">Toggle demo controls</dd>
@@ -206,7 +282,7 @@
           </div>
           <div class="shortcut-row">
             <dt><kbd>Esc</kbd></dt>
-            <dd data-i18n="shortcuts.esc">Close dialog</dd>
+            <dd data-i18n="shortcuts.esc">Close dialog / detail card</dd>
           </div>
         </dl>
       </div>

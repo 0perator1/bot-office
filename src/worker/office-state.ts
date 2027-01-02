@@ -10,6 +10,12 @@ export interface AgentStatus {
   updatedAt: number;
 }
 
+export interface HistoryEvent {
+  agent: string;
+  state: AgentState;
+  at: number;
+}
+
 export interface UsageInfo {
   remainingPercent: number | null;
   remainingLabel: string | null;
@@ -27,11 +33,14 @@ export interface OfficeSnapshot {
     quietWarning: boolean;
     feedOk: boolean;
   };
+  history?: HistoryEvent[];
   serverTime: number;
 }
 
 const STALE_WORKING_MS = 10 * 60 * 1000;
 const QUIET_WARN_MS = 45 * 60 * 1000;
+const HISTORY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const HISTORY_MAX = 400;
 
 export class OfficeState implements DurableObject {
   private state: DurableObjectState;
@@ -60,14 +69,16 @@ export class OfficeState implements DurableObject {
         return Response.json({ error: parsed.error }, { status: 400 });
       }
       const { agent, state, text } = parsed;
+      const now = Date.now();
       const entry: AgentStatus = {
         agent,
         state,
         text,
-        updatedAt: Date.now(),
+        updatedAt: now,
       };
       await this.state.storage.put(`agent:${agent}`, entry);
-      await this.state.storage.put("meta:lastAnyUpdateAt", Date.now());
+      await this.state.storage.put("meta:lastAnyUpdateAt", now);
+      await this.appendHistory([{ agent, state, at: now }], now);
       return Response.json({ ok: true, entry });
     }
 
@@ -95,18 +106,43 @@ export class OfficeState implements DurableObject {
       // Mark stale working -> idle
       const agents = await this.loadAgents();
       const now = Date.now();
+      const staleTransitions: HistoryEvent[] = [];
       for (const a of Object.values(agents)) {
         if (a.state === "working" && now - a.updatedAt > STALE_WORKING_MS) {
           a.state = "idle";
           a.text = "";
           a.updatedAt = now;
           await this.state.storage.put(`agent:${a.agent}`, a);
+          staleTransitions.push({ agent: a.agent, state: "idle", at: now });
         }
+      }
+      if (staleTransitions.length > 0) {
+        await this.appendHistory(staleTransitions, now);
       }
       return Response.json({ ok: true, serverTime: now });
     }
 
     return new Response("Not found", { status: 404 });
+  }
+
+  private async appendHistory(incoming: HistoryEvent[], now: number): Promise<void> {
+    const existing = (await this.state.storage.get<HistoryEvent[]>("history:events")) ?? [];
+    const cutoff = now - HISTORY_WINDOW_MS;
+    const pruned = existing.filter((e) => e.at >= cutoff);
+    for (const ev of incoming) {
+      let lastForAgent: HistoryEvent | undefined;
+      for (let i = pruned.length - 1; i >= 0; i--) {
+        if (pruned[i].agent === ev.agent) {
+          lastForAgent = pruned[i];
+          break;
+        }
+      }
+      if (!lastForAgent || lastForAgent.state !== ev.state) {
+        pruned.push(ev);
+      }
+    }
+    const capped = pruned.length > HISTORY_MAX ? pruned.slice(pruned.length - HISTORY_MAX) : pruned;
+    await this.state.storage.put("history:events", capped);
   }
 
   private async loadAgents(): Promise<Record<string, AgentStatus>> {
@@ -154,6 +190,9 @@ export class OfficeState implements DurableObject {
     };
     const lastAnyUpdateAt = (await this.state.storage.get<number>("meta:lastAnyUpdateAt")) ?? null;
     const lastHeartbeatAt = (await this.state.storage.get<number>("meta:lastHeartbeatAt")) ?? null;
+    const rawHistory = (await this.state.storage.get<HistoryEvent[]>("history:events")) ?? [];
+    const cutoff = now - HISTORY_WINDOW_MS;
+    const history = rawHistory.filter((e) => e.at >= cutoff);
 
     const quietWarning = lastAnyUpdateAt !== null && now - lastAnyUpdateAt >= QUIET_WARN_MS;
 
@@ -166,6 +205,7 @@ export class OfficeState implements DurableObject {
         quietWarning,
         feedOk: true,
       },
+      history,
       serverTime: now,
     };
   }

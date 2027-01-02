@@ -350,6 +350,8 @@ export interface OfficeHandles {
   setDashboard: (data: DashboardData) => void;
   /** Repaint all language-dependent canvas labels (room names, wall plaque, dashboard). */
   refreshLabels: () => void;
+  /** Smoothly pan & zoom the orthographic camera toward a world spot (no-op under reduced motion). */
+  focusOn: (target: { x: number; z: number } | null) => void;
   resize: () => void;
   render: () => void;
   dispose: () => void;
@@ -418,11 +420,46 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
   // Classic isometric ~35° elevation, 45° azimuth
   const camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.1, 80);
   const _isoDir = new THREE.Vector3();
-  function placeCamera() {
+  const camDefaultLook = new THREE.Vector3(cx0, 0.25, cz0);
+  const camLookCurrent = camDefaultLook.clone();
+  const camLookGoal = camDefaultLook.clone();
+  let camZoomCurrent = 1;
+  let camZoomGoal = 1;
+  const FOCUS_ZOOM = 1.65;
+
+  function applyCameraPose(look: THREE.Vector3, zoom: number) {
     _isoDir.set(1, 1.0, 1).normalize().multiplyScalar(28);
-    camera.position.set(cx0 + _isoDir.x, _isoDir.y, cz0 + _isoDir.z);
-    camera.lookAt(cx0, 0.25, cz0);
+    camera.position.set(look.x + _isoDir.x, look.y - 0.25 + _isoDir.y, look.z + _isoDir.z);
+    camera.lookAt(look.x, look.y, look.z);
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
+  }
+
+  function placeCamera() {
+    applyCameraPose(camDefaultLook, 1);
+  }
+
+  function focusOn(target: { x: number; z: number } | null) {
+    const reduce =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      camLookGoal.copy(camDefaultLook);
+      camLookCurrent.copy(camDefaultLook);
+      camZoomGoal = 1;
+      camZoomCurrent = 1;
+      applyCameraPose(camLookCurrent, camZoomCurrent);
+      return;
+    }
+    if (target) {
+      camLookGoal.set(target.x, 0.45, target.z);
+      camZoomGoal = FOCUS_ZOOM;
+    } else {
+      camLookGoal.copy(camDefaultLook);
+      camZoomGoal = 1;
+    }
   }
   placeCamera();
 
@@ -704,7 +741,7 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     camera.right = cx + halfW;
     camera.top = cy + halfH;
     camera.bottom = cy - halfH;
-    camera.updateProjectionMatrix();
+    applyCameraPose(camLookCurrent, camZoomCurrent);
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
   }
@@ -734,10 +771,21 @@ export function createOffice(canvas: HTMLCanvasElement): OfficeHandles {
     setDaylight,
     setDashboard,
     refreshLabels,
+    focusOn,
     tick: (dt, now) => {
       amenities.tick(dt, now);
       const t = now / 1000;
       for (const a of workplaceAnimators) a(t);
+      const alpha = 1 - Math.exp(-Math.min(0.1, dt) * 6);
+      const movedLook = camLookCurrent.distanceToSquared(camLookGoal) > 1e-6;
+      const movedZoom = Math.abs(camZoomCurrent - camZoomGoal) > 1e-4;
+      if (movedLook || movedZoom) {
+        camLookCurrent.lerp(camLookGoal, alpha);
+        camZoomCurrent += (camZoomGoal - camZoomCurrent) * alpha;
+        if (camLookCurrent.distanceToSquared(camLookGoal) <= 1e-6) camLookCurrent.copy(camLookGoal);
+        if (Math.abs(camZoomCurrent - camZoomGoal) <= 1e-4) camZoomCurrent = camZoomGoal;
+        applyCameraPose(camLookCurrent, camZoomCurrent);
+      }
     },
     resize,
     render,
